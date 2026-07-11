@@ -1,0 +1,147 @@
+//--------------------------------------------------------------------------
+//
+// ScriptName : AriSplitTriangle
+// Contents   : 選択した頂点から他の頂点へエッジを追加するような形で三角形分割します
+// Author     : Ari
+// Since      : 2025/04
+// LastUpdate : 
+// Help       : http://cgjishu.net/blog-entry-419.html
+//
+//--------------------------------------------------------------------------
+
+
+
+
+proc float distanceVer(string $ver1,string $ver2)
+{
+		float $dis;
+		float $verPos0[]=`pointPosition $ver1`;
+		float $verPos1[]=`pointPosition $ver2`;
+		$dis=	 ($verPos1[0]-$verPos0[0])*($verPos1[0]-$verPos0[0])
+						+($verPos1[1]-$verPos0[1])*($verPos1[1]-$verPos0[1])
+						+($verPos1[2]-$verPos0[2])*($verPos1[2]-$verPos0[2]);
+		$dis=sqrt ($dis);
+		return $dis;
+}
+proc float distanceEdge(string $edge)
+{
+	float $dis;
+	string $verList[] = `polyListComponentConversion -tv $edge`;
+	$verList = `filterExpand -selectionMask 31 $verList`;
+	$dis = distanceVer($verList[0],$verList[1]);
+	return $dis;
+}
+proc float nextEdgeDistance(string $ver, string $edgeList[], string $baseEdge){
+	float $distance;
+	string $verToEdge[] = `polyListComponentConversion -te $ver`;
+	$verToEdge = `filterExpand -selectionMask 32 $verToEdge`;
+	string $remove[]    = stringArrayRemove($edgeList, $verToEdge);
+	string $validEdge[] = stringArrayRemove($remove  , $verToEdge);
+	string $baseEdges[] = {$baseEdge};
+	$validEdge = stringArrayRemove($baseEdges,  $validEdge);
+	$distance = distanceEdge($validEdge[0]);
+	return $distance;
+}
+proc int[] toEdgePoint(string $ver){
+	int $edgePoint[];
+	string $edgeA[] = `polyListComponentConversion -toEdge $ver`;
+	$edgeA = `filterExpand -selectionMask 32 $edgeA`;
+	string $infoEdge[] = `polyInfo -edgeToVertex $edgeA[0]`;
+	string $sepa[];
+	tokenize $infoEdge[0] " " $sepa;
+	int $verA = $sepa[2];
+	int $verB = $sepa[3];
+	tokenize $ver "[]" $sepa;
+	int $verNum = $sepa[1];
+	tokenize $edgeA[0] "[]" $sepa;
+	int $edgeNum = $sepa[1];
+	$edgePoint[0] = $edgeNum;
+	if($verA == $verNum){
+		$edgePoint[1] = 0;
+	}
+	if($verB == $verNum){
+		$edgePoint[1] = 1;
+	}
+	return $edgePoint;
+}
+proc splitVer(string $verA, string $verB){
+	string $objName;
+	string $sepa[];
+	tokenize $verA "." $sepa;
+	$objName = $sepa[0];
+	int $edgePointA[] = toEdgePoint($verA);
+	int $edgePointB[] = toEdgePoint($verB);
+	polySplit -ch 1 -sma 180 -ip $edgePointA[0] $edgePointA[1] -ip $edgePointB[0] $edgePointB[1] $objName;
+}
+proc AriSplitTriangleOneGo(string $vtxFace){
+	string $faces[] = `polyListComponentConversion -tf $vtxFace`;
+	string $baseVerList[] = `polyListComponentConversion -tv $vtxFace`;
+	string $baseVer = $baseVerList[0];
+	string $vertexList[] = `polyListComponentConversion -tv $faces`;
+	$vertexList = `filterExpand -selectionMask 31 $vertexList`;
+	for($targetVer in $vertexList){
+		if($targetVer == $baseVer)continue;
+		splitVer($baseVer,$targetVer);
+	}
+}
+global proc AriSplitTriangle(){
+	string $selects[] = `ls -sl`;
+	string $faceList[] = `filterExpand -selectionMask 34 $selects`;
+	if(size($faceList)){
+		for($face in $faceList){
+			string $edgeList[] = `polyListComponentConversion -te $face`;
+			$edgeList = `filterExpand -selectionMask 32 $edgeList`;
+			float $maxDistance = 0;
+			string $maxEdge;
+			for($edge in $edgeList){
+				float $dis = distanceEdge($edge);
+				if($maxDistance < $dis){
+					$maxDistance = $dis;
+					$maxEdge = $edge;
+				}
+			}
+			string $verTwo[] = `polyListComponentConversion -tv $maxEdge`;
+			$verTwo = `filterExpand -selectionMask 31 $verTwo`;
+			float $disA = nextEdgeDistance($verTwo[0],$edgeList,$maxEdge);
+			float $disB = nextEdgeDistance($verTwo[1],$edgeList,$maxEdge);
+			string $baseVer = $verTwo[0];
+			if($disA < $disB) $baseVer = $verTwo[1];
+			string $baseFaceList[] = `polyListComponentConversion -tvf $baseVer`;
+			$baseFaceList = `filterExpand -selectionMask 70 $baseFaceList`;
+			string $faceToverFaceList[] = `polyListComponentConversion -tvf $face`;
+			$faceToverFaceList = `filterExpand -selectionMask 70 $faceToverFaceList`;
+			string $remove[]    = stringArrayRemove($faceToverFaceList, $baseFaceList);
+			$baseFaceList = stringArrayRemove($remove  , $baseFaceList);
+			AriSplitTriangleOneGo($baseFaceList[0]);
+		}
+	}
+	else{
+		int $verFaceMode = false;
+		string $verList[] = `filterExpand -selectionMask 31 $selects`;
+		if(size($verList)==2){
+			string $faseListA[] = `polyListComponentConversion -tf $verList[0]`;
+			$faseListA = `filterExpand -selectionMask 34 $faseListA`;
+			string $faseListB[] = `polyListComponentConversion -tf $verList[1]`;
+			$faseListB = `filterExpand -selectionMask 34 $faseListB`;
+			int $sizeA = size($faseListA);
+			string $remove[]    = stringArrayRemove($faseListB, $faseListA);
+			if($sizeA == size($remove)){
+				$verFaceMode = true;
+			}
+			else{
+				splitVer($verList[0], $verList[1]);
+			}
+		}
+		else{
+			$verFaceMode = true;
+		}
+		if($verFaceMode){
+			string $verFaceList[] = `polyListComponentConversion -tvf $selects`;
+			$verFaceList = `filterExpand -selectionMask 70 $verFaceList`;
+			for($vtxFace in $verFaceList){
+				AriSplitTriangleOneGo($vtxFace);
+			}
+		}
+	}
+	select -cl;
+}
