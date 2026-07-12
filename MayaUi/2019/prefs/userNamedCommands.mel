@@ -1,0 +1,118 @@
+//Maya Preference 2019 (Release 1)
+//
+//
+
+nameCommand
+	-annotation "dR_multiCutToolNameCommand"
+	-sourceType "mel"
+	-command ("dR_multiCutTool")
+	dR_multiCutToolNameCommand;
+
+nameCommand
+	-annotation "DuplicateEdgesNameCommand"
+	-sourceType "mel"
+	-command ("DuplicateEdges")
+	DuplicateEdgesNameCommand;
+
+nameCommand
+	-annotation "DuplicateEdgesOptionsNameCommand"
+	-sourceType "mel"
+	-command ("DuplicateEdgesOptions")
+	DuplicateEdgesOptionsNameCommand;
+
+nameCommand
+	-annotation "SplitEdgeRingToolNameCommand"
+	-sourceType "mel"
+	-command ("SplitEdgeRingTool")
+	SplitEdgeRingToolNameCommand;
+
+nameCommand
+	-annotation "InsertKnotOptionsNameCommand"
+	-sourceType "mel"
+	-command ("InsertKnotOptions")
+	InsertKnotOptionsNameCommand;
+
+nameCommand
+	-annotation "SlideEdgeToolNameCommand"
+	-sourceType "mel"
+	-command ("SlideEdgeTool")
+	SlideEdgeToolNameCommand;
+
+nameCommand
+	-annotation "MergeVertexToolNameCommand"
+	-sourceType "mel"
+	-command ("MergeVertexTool")
+	MergeVertexToolNameCommand;
+
+nameCommand
+	-annotation "MoveToolNameCommand"
+	-sourceType "mel"
+	-command ("MoveTool")
+	MoveToolNameCommand;
+
+nameCommand
+	-annotation "ScaleToolNameCommand"
+	-sourceType "mel"
+	-command ("ScaleTool")
+	ScaleToolNameCommand;
+
+nameCommand
+	-annotation "MoveRotateScaleToolNameCommand"
+	-sourceType "mel"
+	-command ("MoveRotateScaleTool")
+	MoveRotateScaleToolNameCommand;
+
+nameCommand
+	-annotation "MoveNormalToolNameCommand"
+	-sourceType "mel"
+	-command ("MoveNormalTool")
+	MoveNormalToolNameCommand;
+
+nameCommand
+	-annotation "RotateToolNameCommand"
+	-sourceType "mel"
+	-command ("RotateTool")
+	RotateToolNameCommand;
+
+nameCommand
+	-annotation "ToggleShelfNameCommand"
+	-sourceType "mel"
+	-command ("ToggleShelf")
+	ToggleShelfNameCommand;
+
+nameCommand
+	-annotation "DuplicateSpecialOptionsNameCommand"
+	-sourceType "mel"
+	-command ("DuplicateSpecialOptions")
+	DuplicateSpecialOptionsNameCommand;
+
+nameCommand
+	-annotation "ConnectComponentsNameCommand"
+	-sourceType "mel"
+	-command ("ConnectComponents")
+	ConnectComponentsNameCommand;
+
+nameCommand
+	-annotation "DeleteAllHistoryNameCommand"
+	-sourceType "mel"
+	-command ("DeleteAllHistory")
+	DeleteAllHistoryNameCommand;
+
+nameCommand
+	-annotation "ShowManipulatorToolNameCommand"
+	-sourceType "mel"
+	-command ("ShowManipulatorTool")
+	ShowManipulatorToolNameCommand;
+
+nameCommand
+	-annotation "ScaleToolOptionsNameCommand"
+	-sourceType "mel"
+	-command ("ScaleToolOptions")
+	ScaleToolOptionsNameCommand;
+
+nameCommand
+	-annotation "DuplicateWithTransformNameCommand"
+	-sourceType "mel"
+	-command ("DuplicateWithTransform")
+	DuplicateWithTransformNameCommand;
+

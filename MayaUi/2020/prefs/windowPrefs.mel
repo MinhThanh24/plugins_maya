@@ -1,0 +1,39 @@
+//Maya Preference 2020 (Release 1)
+//
+//
+windowPref -topLeftCorner 225 150 -widthHeight 250 400 -maximized false -parentMain true outlinerPanel1Window;
+windowPref -topLeftCorner 250 200 -widthHeight 700 400 -maximized false -parentMain true hyperGraphPanel1Window;
+windowPref -topLeftCorner 250 200 -widthHeight 660 400 -maximized false -parentMain true graphEditor1Window;
+windowPref -topLeftCorner 250 200 -widthHeight 1400 400 -maximized false -parentMain true timeEditorPanel1Window;
+windowPref -topLeftCorner 250 200 -widthHeight 660 400 -maximized false -parentMain true dopeSheetPanel1Window;
+windowPref -topLeftCorner 250 200 -widthHeight 1040 600 -maximized false -parentMain true nodeEditorPanel1Window;
+windowPref -topLeftCorner 250 200 -widthHeight 660 400 -maximized false -parentMain true shapePanel1Window;
+windowPref -topLeftCorner 250 200 -widthHeight 1040 600 -maximized false -parentMain true posePanel1Window;
+windowPref -topLeftCorner 250 200 -widthHeight 660 400 -maximized false -parentMain true clipEditorPanel1Window;
+windowPref -topLeftCorner 250 200 -widthHeight 524 470 -maximized false -parentMain true devicePanel1Window;
+windowPref -topLeftCorner 75 75 -widthHeight 1440 900 -maximized false -parentMain true hyperShadePanel1Window;
+windowPref -topLeftCorner 250 200 -widthHeight 700 400 -maximized false -parentMain true dynPaintScriptedPanelWindow;
+windowPref -topLeftCorner 250 200 -widthHeight 550 562 -maximized false -parentMain true blindDataEditor1Window;
+windowPref -topLeftCorner 150 200 -widthHeight 1120 640 -maximized false -parentMain true polyTexturePlacementPanel1Window;
+windowPref -topLeftCorner 235 230 -widthHeight 1430 710 -maximized false -parentMain true contentBrowserPanel1Window;
+windowPref -topLeftCorner 0 301 -widthHeight 2562 1408 -maximized false -parentMain false MayaWindow;
+windowPref -topLeftCorner 480 1146 -widthHeight 450 320 -maximized false -parentMain true NewFeatureHighlightWnd;
+windowPref -topLeftCorner 253 1281 -widthHeight 1369 700 -maximized false -parentMain true HotkeyEditor;
+windowPref -topLeftCorner 407 1360 -widthHeight 776 704 -maximized false -parentMain true pluginManagerWindow;
+windowPref -topLeftCorner 164 1778 -widthHeight 792 681 -maximized false -parentMain true colorPreferenceWindow;
+windowPref -topLeftCorner 279 1920 -widthHeight 546 500 -maximized false -parentMain true OptionBoxWindow;
+windowPref -topLeftCorner 199 1509 -widthHeight 967 667 -maximized false -parentMain true PreferencesWindow;
+windowPref -topLeftCorner 480 1146 -widthHeight 520 620 -maximized false -parentMain true connectWindow;
+windowPref -topLeftCorner 480 1146 -widthHeight 358 199 -maximized false -parentMain true LayerEditorQuickEditWindow;
+windowPref -topLeftCorner 302 1209 -widthHeight 618 64 -maximized false -parentMain true greasePencilFloatingWindow;
+windowPref -topLeftCorner 480 1146 -widthHeight 300 730 -maximized false -parentMain true assignNewMaterialWindow;
+windowPref -topLeftCorner 480 1146 -widthHeight 640 480 -maximized false -parentMain true tmpwin;
+windowPref -topLeftCorner 480 1146 -widthHeight 380 730 -maximized false -parentMain true createRenderNodeWindow;
+windowPref -topLeftCorner 480 1146 -widthHeight 278 93 -maximized false -parentMain true arnold_filter_list_win;
+windowPref -topLeftCorner 480 1146 -widthHeight 416 263 -maximized false -parentMain true panelArrangementWin;
+windowPref -topLeftCorner 480 1146 -widthHeight 340 280 -maximized false -parentMain true PluginInfoWin;
+windowPref -topLeftCorner 480 1146 -widthHeight 520 620 -maximized false -parentMain true connectWindowModal;
+windowPref -topLeftCorner 480 1146 -widthHeight 410 150 -maximized false -parentMain true attrPresetEditWin;
+windowPref -topLeftCorner 480 1146 -widthHeight 460 500 -maximized false -parentMain true showHistoryWindow;
+windowPref -topLeftCorner 16383 16383 -widthHeight 140 28 -maximized false -parentMain true gozwin;
+windowPref -topLeftCorner 480 1146 -widthHeight 625 658 -maximized false -parentMain true Viewport20OptionsWindow;

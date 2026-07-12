@@ -1,0 +1,64 @@
+global proc ReadSubstancePreferences() {
+
+    print("ReadSubstancePreferences()...  from user script folder\n");
+
+    global int $substancePreferencesFlag;
+
+    print("$substancePreferencesFlag = " + $substancePreferencesFlag + "\n");
+
+    if ($substancePreferencesFlag == 0)
+    {
+        print("Reading...\n");
+
+        $substancePreferencesFlag = 1;
+
+        source "PreferencesVariables.mel";
+
+        global string $pref_version;
+        $pref_version = "1.0";
+
+        global int $pref_workflow;
+        global int $pref_globalTextureWidth;
+        global int $pref_globalTextureHeight;
+        global int $pref_automaticConnections;
+        global int $pref_bakeFormat;
+        global int $pref_outputCacheTask;     
+        global string $pref_outputCacheFolder; 
+
+        global int $default_workflow;
+        global int $default_globalTextureWidth;
+        global int $default_globalTextureHeight;
+        global int $default_automaticConnections;
+        global int $default_bakeFormat;
+        global int $default_outputCacheTask;     
+        global string $default_outputCacheFolder; 
+
+        $pref_workflow             = 1;
+        $pref_globalTextureWidth   = 512;
+        $pref_globalTextureHeight  = 512;
+        $pref_automaticConnections = 1;
+        $pref_bakeFormat           = 1;
+        $pref_outputCacheTask      = 0;
+        $pref_outputCacheFolder    = "";
+
+        global int $substanceDefaultsFlag;
+        if ($substanceDefaultsFlag == 0)
+        {
+            print("Setting defaults...\n");
+            $substanceDefaultsFlag = 1;
+
+            $default_workflow             = $pref_workflow;
+            $default_globalTextureWidth   = $pref_globalTextureWidth;
+            $default_globalTextureHeight  = $pref_globalTextureHeight;
+            $default_automaticConnections = $pref_automaticConnections;
+            $default_bakeFormat           = $pref_bakeFormat;
+            $default_outputCacheTask      = $pref_outputCacheTask;
+            $default_outputCacheFolder    = $pref_outputCacheFolder;
+        }
+
+        print("...got Substance Preferences.\n");
+    }
+    else
+        print("Skip.\n");
+}
+

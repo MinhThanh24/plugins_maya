@@ -1,0 +1,56 @@
+//Maya Preference 2020 (Release 1)
+//
+//
+
+//
+// The hotkey set
+//
+hotkeySet -source "Maya_Default" -current MyKeys;
+//
+// The hotkey contexts and hotkeys
+//
+hotkey -keyShortcut "r" -releaseName ("");
+hotkey -keyShortcut "r" -name ("RotateToolNameCommand");
+hotkey -keyShortcut "o" -alt -name ("OutlinerWindowNameCommand");
+hotkey -keyShortcut "3" -ctl -name ("CombinePolygonsNameCommand");
+hotkey -keyShortcut "e" -releaseName ("");
+hotkey -keyShortcut "e" -name ("MoveToolNameCommand");
+hotkey -keyShortcut "t" -name ("ScaleToolNameCommand");
+hotkey -keyShortcut "w" -releaseName ("");
+hotkey -keyShortcut "6" -alt -name ("ToggleUseDefaultMaterialNameCommand");
+hotkey -keyShortcut "l" -ctl -name ("ToggleModelingToolkitNameCommand");
+hotkey -keyShortcut "7" -alt -name ("HypershadeWindowNameCommand");
+hotkey -keyShortcut "w" -name ("MergeVertexToolNameCommand");
+hotkey -keyShortcut "k" -name ("ConnectComponentsNameCommand");
+hotkey -keyShortcut "l" -alt -name ("MakeLiveNameCommand");
+hotkey -keyShortcut "k" -releaseName ("");
+hotkey -keyShortcut "%" -ctl -name ("");
+hotkey -keyShortcut "8" -name ("ShowManipulatorToolNameCommand");
+hotkey -keyShortcut "u" -alt -name ("ShowShadingGroupAttributeEditorNameCommand");
+hotkey -keyShortcut "k" -alt -name ("ToggleShelfNameCommand");
+hotkey -keyShortcut "8" -alt -name ("RenderGlobalsWindowNameCommand");
+hotkey -keyShortcut "m" -name ("MultiCutToolNameCommand");
+hotkey -keyShortcut "m" -releaseName ("");
+hotkey -keyShortcut "g" -alt -name ("ToggleGridNameCommand");
+hotkey -keyShortcut "2" -ctl -name ("BridgeOrFillNameCommand");
+hotkey -keyShortcut "i" -name ("SplitEdgeRingToolNameCommand");
+hotkey -keyShortcut "i" -releaseName ("");
+hotkey -keyShortcut "4" -ctl -name ("DuplicateFaceNameCommand");
+hotkey -keyShortcut "t" -alt -name ("DeleteAllHistoryNameCommand");
+hotkeyCtx -type "Editor" -addClient "nodeEditorPanel";
+hotkeyCtx -type "Editor" -addClient "posePanel";
+hotkeyCtx -type "Editor" -addClient "profilerPanel";
+hotkeyCtx -type "Editor" -addClient "graphEditor";
+hotkeyCtx -type "Editor" -addClient "hyperGraphPanel";
+hotkeyCtx -type "Editor" -addClient "polyTexturePlacementPanel";
+hotkeyCtx -type "Editor" -addClient "timeEditorPanel";
+hotkeyCtx -type "Editor" -addClient "hyperShadePanel";
+hotkeyCtx -type "Editor" -addClient "outlinerPanel";
+hotkeyCtx -type "Editor" -addClient "shapePanel";
+hotkeyCtx -type "Tool" -addClient "polyCutUV";
+hotkeyCtx -type "Tool" -addClient "Unfold3DBrush";
+hotkeyCtx -type "Tool" -addClient "xgmIGBrush";
+hotkeyCtx -type "Tool" -addClient "texSculptCacheContext";
+hotkeyCtx -type "Tool" -addClient "sculptMeshCache";
+hotkeyCtx -type "Tool" -addClient "SymmetrizeUVBrush";
+hotkeyCtx -type "Tool" -addClient "texCutContext";

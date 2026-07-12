@@ -1,0 +1,130 @@
+//Maya Preference 2020 (Release 1)
+//
+//
+
+nameCommand
+	-annotation "ScaleToolNameCommand"
+	-sourceType "mel"
+	-command ("ScaleTool")
+	ScaleToolNameCommand;
+
+nameCommand
+	-annotation "MoveToolNameCommand"
+	-sourceType "mel"
+	-command ("MoveTool")
+	MoveToolNameCommand;
+
+nameCommand
+	-annotation "RotateToolNameCommand"
+	-sourceType "mel"
+	-command ("RotateTool")
+	RotateToolNameCommand;
+
+nameCommand
+	-annotation "SplitEdgeRingToolNameCommand"
+	-sourceType "mel"
+	-command ("SplitEdgeRingTool")
+	SplitEdgeRingToolNameCommand;
+
+nameCommand
+	-annotation "DeleteAllHistoryNameCommand"
+	-sourceType "mel"
+	-command ("DeleteAllHistory")
+	DeleteAllHistoryNameCommand;
+
+nameCommand
+	-annotation "ToggleShelfNameCommand"
+	-sourceType "mel"
+	-command ("ToggleShelf")
+	ToggleShelfNameCommand;
+
+nameCommand
+	-annotation "ShowManipulatorToolNameCommand"
+	-sourceType "mel"
+	-command ("ShowManipulatorTool")
+	ShowManipulatorToolNameCommand;
+
+nameCommand
+	-annotation "ConnectComponentsNameCommand"
+	-sourceType "mel"
+	-command ("ConnectComponents")
+	ConnectComponentsNameCommand;
+
+nameCommand
+	-annotation "MergeVertexToolNameCommand"
+	-sourceType "mel"
+	-command ("MergeVertexTool")
+	MergeVertexToolNameCommand;
+
+nameCommand
+	-annotation "OpenModelingToolkitNameCommand"
+	-sourceType "mel"
+	-command ("OpenModelingToolkit")
+	OpenModelingToolkitNameCommand;
+
+nameCommand
+	-annotation "ToggleModelingToolkitNameCommand"
+	-sourceType "mel"
+	-command ("ToggleModelingToolkit")
+	ToggleModelingToolkitNameCommand;
+
+nameCommand
+	-annotation "BridgeOrFillNameCommand"
+	-sourceType "mel"
+	-command ("BridgeOrFill")
+	BridgeOrFillNameCommand;
+
+nameCommand
+	-annotation "CombinePolygonsNameCommand"
+	-sourceType "mel"
+	-command ("CombinePolygons")
+	CombinePolygonsNameCommand;
+
+nameCommand
+	-annotation "DuplicateFaceNameCommand"
+	-sourceType "mel"
+	-command ("DuplicateFace")
+	DuplicateFaceNameCommand;
+
+nameCommand
+	-annotation "ToggleGridNameCommand"
+	-sourceType "mel"
+	-command ("ToggleGrid")
+	ToggleGridNameCommand;
+
+nameCommand
+	-annotation "MakeLiveNameCommand"
+	-sourceType "mel"
+	-command ("MakeLive")
+	MakeLiveNameCommand;
+
+nameCommand
+	-annotation "ToggleUseDefaultMaterialNameCommand"
+	-sourceType "mel"
+	-command ("ToggleUseDefaultMaterial")
+	ToggleUseDefaultMaterialNameCommand;
+
+nameCommand
+	-annotation "OutlinerWindowNameCommand"
+	-sourceType "mel"
+	-command ("OutlinerWindow")
+	OutlinerWindowNameCommand;
+
+nameCommand
+	-annotation "ShowShadingGroupAttributeEditorNameCommand"
+	-sourceType "mel"
+	-command ("ShowShadingGroupAttributeEditor")
+	ShowShadingGroupAttributeEditorNameCommand;
+
+nameCommand
+	-annotation "HypershadeWindowNameCommand"
+	-sourceType "mel"
+	-command ("HypershadeWindow")
+	HypershadeWindowNameCommand;
+
+nameCommand
+	-annotation "RenderGlobalsWindowNameCommand"
+	-sourceType "mel"
+	-command ("RenderGlobalsWindow")
+	RenderGlobalsWindowNameCommand;
+

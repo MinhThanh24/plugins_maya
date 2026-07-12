@@ -1,0 +1,55 @@
+//Maya Preference 2020 (Release 1)
+//
+//
+
+//
+// The hotkey set
+//
+hotkeySet -source "Maya_Default" -current Custom;
+//
+// The hotkey contexts and hotkeys
+//
+hotkey -keyShortcut "r" -releaseName ("");
+hotkey -keyShortcut "r" -name ("RotateToolNameCommand");
+hotkey -keyShortcut "d" -sht -name ("DuplicateWithTransformNameCommand");
+hotkey -keyShortcut "e" -releaseName ("");
+hotkey -keyShortcut "e" -name ("MoveToolNameCommand");
+hotkey -keyShortcut "h" -name ("");
+hotkey -keyShortcut "t" -name ("ScaleToolNameCommand");
+hotkey -keyShortcut "c" -releaseName ("");
+hotkey -keyShortcut "s" -name ("SlideEdgeToolNameCommand");
+hotkey -keyShortcut "c" -name ("");
+hotkey -keyShortcut "w" -releaseName ("");
+hotkey -keyShortcut "w" -name ("MergeVertexToolNameCommand");
+hotkey -keyShortcut "k" -name ("ConnectComponentsNameCommand");
+hotkey -keyShortcut "k" -releaseName ("");
+hotkey -keyShortcut "8" -name ("ShowManipulatorToolNameCommand");
+hotkey -keyShortcut "k" -alt -name ("ToggleShelfNameCommand");
+hotkey -keyShortcut "x" -ctl -sht -name ("");
+hotkey -keyShortcut "a" -releaseName ("");
+hotkey -keyShortcut "b" -alt -name ("");
+hotkey -keyShortcut "a" -name ("");
+hotkey -keyShortcut "m" -name ("dR_multiCutToolNameCommand");
+hotkey -keyShortcut "m" -releaseName ("");
+hotkey -keyShortcut "o" -name ("");
+hotkey -keyShortcut "o" -releaseName ("");
+hotkey -keyShortcut "i" -name ("SplitEdgeRingToolNameCommand");
+hotkey -keyShortcut "i" -releaseName ("");
+hotkey -keyShortcut "t" -alt -name ("DeleteAllHistoryNameCommand");
+hotkeyCtx -type "Editor" -addClient "nodeEditorPanel";
+hotkeyCtx -type "Editor" -addClient "posePanel";
+hotkeyCtx -type "Editor" -addClient "profilerPanel";
+hotkeyCtx -type "Editor" -addClient "graphEditor";
+hotkeyCtx -type "Editor" -addClient "hyperGraphPanel";
+hotkeyCtx -type "Editor" -addClient "polyTexturePlacementPanel";
+hotkeyCtx -type "Editor" -addClient "timeEditorPanel";
+hotkeyCtx -type "Editor" -addClient "hyperShadePanel";
+hotkeyCtx -type "Editor" -addClient "outlinerPanel";
+hotkeyCtx -type "Editor" -addClient "shapePanel";
+hotkeyCtx -type "Tool" -addClient "polyCutUV";
+hotkeyCtx -type "Tool" -addClient "Unfold3DBrush";
+hotkeyCtx -type "Tool" -addClient "xgmIGBrush";
+hotkeyCtx -type "Tool" -addClient "texSculptCacheContext";
+hotkeyCtx -type "Tool" -addClient "sculptMeshCache";
+hotkeyCtx -type "Tool" -addClient "SymmetrizeUVBrush";
+hotkeyCtx -type "Tool" -addClient "texCutContext";
