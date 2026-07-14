@@ -1,0 +1,88 @@
+// Michel Krispin - 05-2019
+/*MaterialPickerCmd*/
+/*Used to assign a material to the selection which can be selected after activating the script. To set it to a hotkey open the script in any editor and change the int $CREATES_WINDOW_ON_DEFAULT to false.*/
+
+int $CREATES_WINDOW_ON_DEFAULT = false;
+
+proc activateMaterialPickerUI()
+{
+    string $materialPickerWindow = "MaterialPicker";
+
+    if ( `window -q -ex $materialPickerWindow` == true )
+    {   
+        deleteUI -window $materialPickerWindow;
+    }
+    window -tlb 1 -t "Material Picker" $materialPickerWindow;
+    rowColumnLayout -nc 2;
+    button -w 150 -h 100 -l "Material Picker" -c ("activateMaterialPicker();");
+    button -w 50 -h 100 -l "Reset" -c ("for ($elem in `scriptJob -listJobs`){\
+    if (endsWith($elem, \"\\\"-e\\\" \\\"SelectionChanged\\\" \\\"MaterialPickerToSelection();\\\"\\\n\")){\
+        string $buffer[]; string $temp = $elem; tokenize $temp \":\" $buffer;\
+        scriptJob -kill ((int)$buffer[0]);}}");
+
+    showWindow $materialPickerWindow;
+    window -e -vis on $materialPickerWindow;
+}
+
+
+if (!$CREATES_WINDOW_ON_DEFAULT)
+    activateMaterialPicker();
+else 
+    activateMaterialPickerUI();
+
+
+global proc activateMaterialPicker()
+{
+    global string $previousSelection[];
+    $previousSelection = `ls -sl -an -fl`;
+    global int $SelectionChangedJobID;
+    // Check whether any exists and kill it before creating a new one
+    for ($elem in `scriptJob -listJobs`)
+    {
+        if (endsWith($elem, "\"-e\" \"SelectionChanged\" \"MaterialPickerToSelection();\"\n"))
+        {
+            string $buffer[];
+            string $temp = $elem;
+            tokenize $temp ":" $buffer;
+            scriptJob -kill ((int)$buffer[0]);
+        }
+    }
+    $SelectionChangedJobID = `scriptJob -e "SelectionChanged" 
+            ("MaterialPickerToSelection();")`;
+}
+
+global proc killSelectionChangedScriptJob()
+{
+    global int $SelectionChangedJobID;
+    evalDeferred("scriptJob -k " + $SelectionChangedJobID + ";");
+}
+
+
+global proc MaterialPickerToSelection()
+{
+    global string $previousSelection[];
+    global int $SelectionChangedJobID;
+    string $newSel[] = `ls -sl -an -fl`;
+
+    if (size($previousSelection))
+    {
+        // Select all materials assigned to the selected objects
+        hyperShade -smn;
+        string $assignedMaterials[] = `ls -sl -mat`;
+
+        // Assign materials to first selection
+        select -r $previousSelection[0];
+        hyperShade -assign $assignedMaterials[0];
+
+        if (size($previousSelection) > 1)
+        {
+            for ($i=1; $i<size($previousSelection); $i++)
+            {
+                select -r $previousSelection[$i];
+                hyperShade -assign $assignedMaterials[0];
+            }
+        }
+    }
+    // Kill the script job
+    evalDeferred("killSelectionChangedScriptJob()");
+}

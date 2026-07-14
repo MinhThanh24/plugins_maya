@@ -1,0 +1,29 @@
+{
+	vector $vec = << 0.0, 0.0, 0.0>>;
+	string $sel[] = `ls -sl -fl`;
+	if (`size($sel)`)
+	{
+	    vector $tempVec[] = `xform -q -ws -translation`;
+		$vec = $tempVec[0];
+
+	    int $vecSize = `size($tempVec)`;
+	    for ($i = 1; $i < $vecSize; $i++)
+	    {
+	    	vector $temp = $tempVec[$i];
+	        $vec = <<$vec.x + $temp.x, 
+	            $vec.y + $temp.y,
+	            $vec.z + $temp.z>>;
+	    }
+	    $vec = <<$vec.x / $vecSize,
+	            $vec.y / $vecSize,
+	            $vec.z / $vecSize>>;
+	}
+
+	// Primitives
+	polyCylinder -r 1 -h 2 -sx 16 -sy 1 -sz 0 -ax 0 1 0 -rcp 0 -cuv 3 -ch 1; objectMoveCommand;
+
+    float $x = $vec.x;
+    float $y = $vec.y;
+    float $z = $vec.z;
+    move -a $x $y $z;
+}

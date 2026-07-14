@@ -1,0 +1,32 @@
+// Michel Krispin - 12-2018
+/*Toggle SubD*/
+/*ToggleSubDCmd*/
+/*Changes the subd preview level of the selected objects*/
+
+{
+    string $mainWindowName = "ToggleSubD";
+
+    if ( `window -q -ex $mainWindowName` == true )
+    {   deleteUI -window $mainWindowName;   }
+
+    window -tlb 1 -s 0 $mainWindowName;
+    columnLayout;
+
+    button -w 150 -h 30 -l "No SubD" -c ("displaySmoothness -divisionsU 0 -divisionsV 0 -pointsWire 4 -pointsShaded 1 -polygonObject 1;");
+    button -w 150 -h 30 -l "SubD 1" -c ("ChangeSmoothness(1);");
+    button -w 150 -h 30 -l "SubD 2" -c ("ChangeSmoothness(2);");
+    button -w 150 -h 30 -l "SubD 3" -c ("ChangeSmoothness(3);");
+    button -w 150 -h 30 -l "SubD 4" -c ("ChangeSmoothness(4);");
+
+    showWindow $mainWindowName;
+    window -e -vis on $mainWindowName;
+}
+
+global proc ChangeSmoothness (int $smoothnesslevel)
+{
+    displaySmoothness -divisionsU $smoothnesslevel -divisionsV $smoothnesslevel -pointsWire 4 -pointsShaded 1 -polygonObject 3;
+    for ($obj in `ls -sl -fl`)
+    {
+        setAttr ($obj + ".smoothLevel") $smoothnesslevel;
+    }
+}

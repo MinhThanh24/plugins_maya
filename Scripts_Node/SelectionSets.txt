@@ -1,0 +1,153 @@
+{
+string $cmd = "''' Created by Michel Krispin '''\n\
+import maya.cmds as cmds\n\
+\n\
+'''Functions'''\n\
+# Create a new Set and return the ID\n\
+def createSelectionSet():\n\
+    # Only create if selection is not empty\n\
+    activeSelection = cmds.ls(sl=True, an=True, fl=True)\n\
+    if not activeSelection:\n\
+        return\n\
+\n\
+    newSet = cmds.sets()\n\
+    cmds.textScrollList(scrollList, edit=True, append=newSet)\n\
+    return\n\
+\n\
+\n\
+# Select the specific selection set\n\
+def selectSelection():\n\
+    activeSelection = cmds.textScrollList(\n\
+            scrollList, query=True, selectItem=True)\n\
+    if not activeSelection:\n\
+        return\n\
+\n\
+    if (cmds.button(selectButton, query=True, label=True) == 'Add'):\n\
+        cmds.select(activeSelection, add=True)\n\
+        # cmds.select(activeSelection[0], noExpand=True)\n\
+    else:\n\
+        cmds.select(activeSelection[0], replace=True)\n\
+    return\n\
+\n\
+\n\
+# Hide/Unhide the delete, edit options\n\
+def viewOptions():\n\
+    if (cmds.button(hideButton, query=True, label=True) == '>'):\n\
+        cmds.button(hideButton, edit=True, label='<')\n\
+        cmds.window(window, edit=True, width=320)\n\
+        cmds.rowLayout(mainLayout, edit=True, columnWidth=(3, 70))\n\
+        cmds.button(addreplaceButton, edit=True, visible=True)\n\
+        cmds.button(renameButton, edit=True, visible=True)\n\
+        cmds.button(deleteButton, edit=True, visible=True)\n\
+    else:\n\
+        cmds.button(hideButton, edit=True, label='>')\n\
+        cmds.window(window, edit=True, width=250)\n\
+        cmds.rowLayout(mainLayout, edit=True, columnWidth=(3, 1))\n\
+        cmds.button(addreplaceButton, edit=True, visible=False)\n\
+        cmds.button(renameButton, edit=True, visible=False)\n\
+        cmds.button(deleteButton, edit=True, visible=False)\n\
+\n\
+    # change the mainlayout size\n\
+    return\n\
+\n\
+\n\
+# Delete the Selection Set\n\
+def deleteSet():\n\
+    itemIndex = cmds.textScrollList(\n\
+            scrollList, query=True, selectIndexedItem=True)\n\
+    if not itemIndex:\n\
+        return\n\
+\n\
+    item = cmds.textScrollList(\n\
+            scrollList, query=True, selectItem=True)\n\
+    cmds.delete(item)\n\
+    cmds.textScrollList(scrollList, edit=True, removeIndexedItem=itemIndex)\n\
+    return\n\
+\n\
+\n\
+# Rename the set when the renameButton is pressed\n\
+def renameButtonCmd():\n\
+    selection = cmds.textScrollList(\n\
+            scrollList, query=True, selectItem=True)\n\
+    newName = cmds.textField('newNameTextField', query=True, text=True)\n\
+\n\
+    if (newName == ''):\n\
+        return\n\
+\n\
+    setName = cmds.rename(selection, newName)\n\
+\n\
+    cmds.textScrollList(scrollList, edit=True, removeItem=selection)\n\
+    cmds.textScrollList(scrollList, edit=True, append=setName)\n\
+    cmds.textScrollList(scrollList, edit=True, selectItem=setName)\n\
+    cmds.deleteUI('Rename', window=True)\n\
+    return\n\
+\n\
+\n\
+# Rename the Selection Set\n\
+def renameSet():\n\
+    activeSelection = cmds.textScrollList(\n\
+            scrollList, query=True, selectItem=True)\n\
+    if not activeSelection:\n\
+        return\n\
+\n\
+    renameWindowName = 'Rename'\n\
+    if (cmds.window(renameWindowName, query=True, exists=True)):\n\
+        cmds.deleteUI(renameWindowName, window=True)\n\
+\n\
+    tempRenameWindow = cmds.window(\n\
+            renameWindowName, title=renameWindowName, tlb=1,\n\
+            s=0, wh=(150, 50))\n\
+\n\
+    cmds.columnLayout(width=150)\n\
+    newNameTf = 'newNameTextField'\n\
+    cmds.textField(newNameTf, text='New_Set', w=150, h=25)\n\
+    newNameButton = cmds.button(\n\
+            label='Rename', w=150, h=25, c='renameButtonCmd()')\n\
+    cmds.showWindow(tempRenameWindow)\n\
+\n\
+    return\n\
+\n\
+\n\
+# Toggle the SelectionButton\n\
+def addreplaceSelection():\n\
+    if (cmds.button(selectButton, query=True, label=True) == 'Add'):\n\
+        cmds.button(selectButton, edit=True, label='Replace')\n\
+    else:\n\
+        cmds.button(selectButton, edit=True, label='Add')\n\
+    return\n\
+\n\
+\n\
+'''Create Window'''\n\
+windowName = 'QuickSelectionToolkit'\n\
+if (cmds.window(windowName, query=True, exists=True)):\n\
+        cmds.deleteUI(windowName, window=True)\n\
+\n\
+window = cmds.window(windowName, title=windowName, tlb=1, s=0, wh=(250, 100))\n\
+mainLayout = cmds.rowLayout(numberOfColumns=4, columnWidth4=(60, 170, 1, 10))\n\
+# Edit Left Layout\n\
+firstLayout = cmds.columnLayout(parent=mainLayout)\n\
+selectButton = cmds.button(label='Add', w=60, h=45, c='selectSelection()')\n\
+saveButton = cmds.button(label='Save', w=60, h=45, c='createSelectionSet()')\n\
+# Edit Middle Layout\n\
+middleLayout = cmds.columnLayout(parent=mainLayout)\n\
+scrollList = cmds.textScrollList(\n\
+        allowMultiSelection=False, width=170, height=90)\n\
+# Edit Right Layout (Hidden at launch)\n\
+rightLayout = cmds.columnLayout(parent=mainLayout)\n\
+addreplaceButton = cmds.button(\n\
+        label='Add/Replace', visible=False, w=70, h=30,\n\
+        c='addreplaceSelection()')\n\
+renameButton = cmds.button(\n\
+        label='Rename', visible=False, w=70, h=30, c='renameSet()')\n\
+deleteButton = cmds.button(\n\
+        label='Delete', visible=False, w=70, h=30, c='deleteSet()')\n\
+# Edit Hide Layout\n\
+hideLayout = cmds.columnLayout(parent=mainLayout)\n\
+hideButton = cmds.button(label='>', w=10, h=90, c='viewOptions()')\n\
+# ShowWindow\n\
+cmds.window(window, edit=True, width=250, height=100)\n\
+cmds.showWindow(window)\n\
+";
+
+python($cmd);
+}

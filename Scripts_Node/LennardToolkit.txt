@@ -1,0 +1,306 @@
+{
+	string $LennardToolkit = "LennardToolkit";
+
+	if (`window -q -ex $LennardToolkit`)
+    {   deleteUI -window $LennardToolkit;   }
+
+
+	window -title "Lennard Toolkit" -tlb true -sizeable false $LennardToolkit;
+    
+    string $mainLayout = `columnLayout`;
+
+    // Orient Axis part
+	string $orientLayout = `frameLayout -parent $mainLayout -label "Orient Axis" -collapsable true`;
+    rowColumnLayout -parent $orientLayout -numberOfColumns 3 -columnWidth 1 80 -columnWidth 2 80 -columnWidth 3 80;
+        button -label "Object" -height 40 -c("EditAxisOrientation(\"Object\")");
+        button -label "Local" -height 40 -c("EditAxisOrientation(\"Local\")");
+        button -label "World" -height 40 -c("EditAxisOrientation(\"World\")");
+        button -label "Custom" -height 40 -c("EditAxisOrientation(\"Custom\")");
+        button -label "Component" -height 40 -c("EditAxisOrientation(\"Component\")");
+        button -label "Reset" -height 40 -c("manipPivotReset true true");
+
+    setParent ..;
+
+	// SetToComponent Part
+    string $setToLayout = `frameLayout -parent $mainLayout -label "Set To" -collapsable true`;
+    rowColumnLayout -parent $setToLayout -numberOfColumns 3 -columnWidth 1 80 -columnWidth 2 80 -columnWidth 3 80;
+        button -label "Object" -height 40 -c("SetToComponentType(\"Object\")");
+        button -label "Component" -height 40 -c("SetToComponentType(\"Component\")");
+        button -label "Point" -height 40 -c("SetToComponentType(\"Point\")");
+        button -label "Edge" -height 40 -c("SetToComponentType(\"Edge\")");
+        button -label "Face" -height 40 -c("SetToComponentType(\"Face\")");
+        button -label "Reset" -height 40 -c("SetToComponentType(\"Reset\")");
+
+	setParent ..;
+
+	// Copy Along Surface Part
+    string $copyLayout = `frameLayout -parent $mainLayout -label "Copy Along Surface" -collapsable true`;
+
+    columnLayout -parent $copyLayout -vis false;
+    	text -w 240 -vis false -l "None" lbObject;
+
+    rowColumnLayout -parent $copyLayout -numberOfColumns 2
+    	-columnWidth 1 120 -columnWidth 2 120;    
+	    button -label "Base" -height 30 -c ("SaveObjectToLabel();") btnBase;
+	    button -label "Constrain" -height 30 -c ("SetMeshConstrainToObject();") btnConstrain;
+	    button -label "Duplicate mesh" -height 40 -c ("DuplicateMeshAlignedToSurface();");
+	    button -label "Cleanup meshes" -height 40 -c ("CleanUpSelectedMesh();");
+
+	setParent ..;
+
+
+	// Duplicate Special Part
+    string $bottomLayout = `frameLayout -parent $mainLayout -label "Bonus" -collapsable true`;
+
+	rowColumnLayout -parent $bottomLayout -numberOfColumns 5 
+		-columnWidth 1 120 -columnWidth 2 30 -columnWidth 3 30 -columnWidth 4 30 -columnWidth 5 30;
+        button -label "Duplicate" -height 40 -c("DuplicateWithBtnValues()");
+        button -label "X" -height 30 -c("ToggleBtnValue(\"BtnX\")") -bgc 0.13 0.13 0.13 BtnX;
+        button -label "Y" -height 30 -c("ToggleBtnValue(\"BtnY\")") -bgc 0.25 0.25 0.25 BtnY;
+        button -label "Z" -height 30 -c("ToggleBtnValue(\"BtnZ\")") -bgc 0.25 0.25 0.25 BtnZ;
+        button -label "I" -height 30 -c("ToggleBtnValue(\"BtnI\")") -bgc 0.25 0.25 0.25 -annotation "Instantiate" BtnI;
+
+
+    rowColumnLayout -parent $bottomLayout -numberOfColumns 2
+    	-columnWidth 1 120 -columnWidth 2 120;
+    	iconTextButton -style "iconAndTextHorizontal" -image "snapTogetherTool.png" -label "Snap Together"
+    		-height 40 -c("setToolTo snapTogetherToolCtx;");
+    		iconTextButton -style "iconAndTextHorizontal" -image "WireFrameOnShaded.png" -label "Toggle Wireframe"
+    		-height 40 -c("ToggleWireframeOnShaded();");
+
+	showWindow $LennardToolkit;
+}
+
+global proc EditAxisOrientation(string $mode)
+{
+	string $currentContext = `currentCtx`;
+
+	string $changeCmd = "manip";
+	
+	switch ($currentContext)
+	{
+		case "moveSuperContext":
+			$changeCmd += "MoveContext -e -mode ";
+
+			switch ($mode)
+			{
+				case "Object":
+					$changeCmd += "0";
+					break;
+				case "Local":
+					$changeCmd += "1";
+					break;
+				case "World":
+					$changeCmd += "2";
+					break;
+				case "Custom":
+					$changeCmd += "6";
+					break;
+				case "Component":
+					$changeCmd += "10";
+					break;
+			}
+
+			$changeCmd += " Move";
+			break;
+
+		case "RotateSuperContext":
+			$changeCmd += "RotateContext -e -mode ";
+
+			switch ($mode)
+			{
+				case "Object":
+					$changeCmd += "0";
+					break;
+				case "Local":
+					$changeCmd += "0";
+					break;
+				case "World":
+					$changeCmd += "1";
+					break;
+				case "Custom":
+					$changeCmd += "3";
+					break;
+				case "Component":
+					$changeCmd += "10";
+					break;
+			}
+
+			$changeCmd += " Rotate";
+			break;
+
+		case "scaleSuperContext":
+			$changeCmd += "ScaleContext -e -mode ";
+
+			switch ($mode)
+			{
+				case "Object":
+					$changeCmd += "0";
+					break;
+				case "Local":
+					$changeCmd += "1";
+					break;
+				case "World":
+					$changeCmd += "2";
+					break;
+				case "Custom":
+					$changeCmd += "6";
+					break;
+				case "Component":
+					$changeCmd += "10";
+					break;
+			}
+
+			$changeCmd += " Scale";
+			break;
+
+		default:
+			print("Current tool is not supported\n");
+			return;
+	}
+	$changeCmd += ";";
+	eval($changeCmd);
+
+}
+
+
+global proc SetToComponentType(string $component)
+{
+	eval("source manipMoveOrient");
+	switch ($component)
+	{
+		case "Object":
+			manipMoveOrient 5;
+			break;
+		case "Component":
+			manipMoveOrient 4;
+			break;
+		case "Point":
+			manipMoveOrient 1;
+			break;
+		case "Edge":
+			manipMoveOrient 2;
+			break;
+		case "Face":
+			manipMoveOrient 3;
+			break;
+		case "Reset":
+			manipMoveOrient 0;
+			break;
+	}
+}
+
+
+global proc ToggleBtnValue(string $button)
+{
+	float $bgc[] = `button -q -bgc $button`;
+
+	if ($bgc[0] > 0.2)
+		button -e -bgc 0.13 0.13 0.13 $button;
+	else
+		button -e -bgc 0.25 0.25 0.25 $button;
+}
+
+
+global proc DuplicateWithBtnValues()
+{
+	string $btnNames[4] = {"BtnX", "BtnY", "BtnZ", "BtnI"};
+	int $btnValue[4] = {false, false, false, false};
+	for ($i = 0; $i < 4; $i++)
+	{
+		float $bgc[] = `button -q -bgc $btnNames[$i]`;
+		if ($bgc[0] < 0.2)
+			$btnValue[$i] = true;
+	}
+	// If instance button is toggled create an instance
+	if ($btnValue[3])
+		instance;
+	else
+		duplicate -rr;
+
+	scale -r 
+		($btnValue[0] ? -1 : 1)
+		($btnValue[1] ? -1 : 1)
+		($btnValue[2] ? -1 : 1);
+}
+
+
+global proc SaveObjectToLabel()
+{
+    string $selection[] = `ls -sl`;
+    text -e -l $selection[0] lbObject;
+    button -e -l ("Base: " + $selection[0]) btnBase; 
+}
+
+
+global proc SetMeshConstrainToObject()
+{
+    if (`text -q -l lbObject` == "None")
+    {
+        warning "No base mesh saved";
+        return;   
+    }
+    string $selection[] = `ls -sl`;
+    if (!size($selection))
+    {
+        warning "No mesh selected";
+        return; 
+    }
+    // If not in object mode
+    if (!size(`filterExpand -sm 12`))
+    {
+        warning "Please select mesh in object mode";
+        return; 
+    }
+    if ($selection[0] == `text -q -l lbObject`)
+    {
+        warning "Constrained mesh cannot be the same as the base mesh";
+        return; 
+    }  
+
+    button -e -l ("Constrain: " + $selection[0]) btnConstrain;
+    geometryConstraint -weight 1 `text -q -l lbObject` $selection[0];
+    normalConstraint -weight 1 -aimVector 0 1 0 -upVector 0 1 0
+        -worldUpType "vector" -worldUpVector 0 1 0
+        `text -q -l lbObject` $selection[0];
+}
+
+
+global proc DuplicateMeshAlignedToSurface()
+{
+    duplicate -smartTransform;
+    SetMeshConstrainToObject();
+}
+
+
+global proc CleanUpSelectedMesh()
+{
+    string $selection[] = `ls -sl`;
+    for ($i = 0; $i < size($selection); $i++)
+    {
+        if (`nodeType $selection[$i]` != "transform")
+            continue;
+
+        select -r $selection[$i];
+        // Get all children
+        string $children[] = `listRelatives -c`;
+        for ($j = 0; $j < size($children); $j++)
+        {
+            // Delete all of type geometryConstraint and normalConstraint
+            if (`nodeType ($selection[$i] + "|" + $children[$j])` == "geometryConstraint" || 
+                `nodeType ($selection[$i] + "|" + $children[$j])` == "normalConstraint")
+                delete ($selection[$i] + "|" + $children[$j]);
+        }
+    }   
+}
+
+
+global proc ToggleWireframeOnShaded()
+{
+    string $modelPanels[] = `getPanel -type modelPanel`;
+    for ($i = 0; $i < size($modelPanels); $i++)
+    {
+        modelEditor -edit -wireframeOnShaded (!`modelEditor -q -wireframeOnShaded $modelPanels[$i]`) $modelPanels[$i];
+
+    }
+}

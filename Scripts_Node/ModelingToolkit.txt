@@ -1,0 +1,2802 @@
+// Michel Krispin - 03-2018
+/*Modeling Toolkit*/
+/*ModelingToolkitRuntimeCmd*/
+/*Very nice descpription*/
+
+{
+
+//TODO: Feature: PBR Preview
+
+    string $mainWindowName = "ModelingToolkit";
+
+    if ( `window -q -ex $mainWindowName` == true )
+    {   deleteUI -window $mainWindowName;   }
+
+    window -tlb 1 $mainWindowName;
+
+// TODO: Add global window width to every window component
+    int $WINDOW_WIDTH = 150;
+
+    columnLayout mainLayout;
+        // Always on top
+        optionMenu 
+            -w $WINDOW_WIDTH -h 25
+            -label "Mode" 
+            -bgc 0.26 0.26 0.28
+            -highlightColor 0.4 0.4 0.42 
+            -cc "ResizeAndChangeWindowState();" mainOptionMenu;
+                menuItem -label "Modeling";
+                menuItem -label "Material";
+                menuItem -label "UV";
+                menuItem -label "Export";
+                menuItem -label "Welder";
+                menuItem -label "Cable";
+                menuItem -label "Shortcuts";
+
+    
+    // Modeling Section
+        rowLayout -nc 2 -p mainLayout ModelingLayout01;
+            button 
+                -w (int($WINDOW_WIDTH * 0.75)) -h 25
+                -l "Safe Bevel"
+                -c ("safeBevelFunction();")
+                ModelingSafeBevelBtn;
+            checkBox
+                -w (int($WINDOW_WIDTH * 0.25)) -h 25
+                -l "Offset"
+                -v true
+                ModelingOffsetCheckbox;
+
+        columnLayout -p mainLayout ModelingLayout02;
+            button
+                -w $WINDOW_WIDTH -h 25
+                -l "Live Bool"
+                -c ("liveBoolFunction();")
+                ModelingLiveBoolBtn;
+            separator
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                ModelingSeparator01;
+            button
+                -w $WINDOW_WIDTH -h 25
+                -l "Face Weighted Normals"
+                -c ("faceWeightedNormalsOnSelectedFaces();")
+                ModelingWeightedNormalsBtn;
+
+        rowLayout -nc 2 -p mainLayout ModelingLayout03;
+            button
+                -w 74 -h 25
+                -l "Toggle"
+                -c ("ToggleVertexNormalDisplay; changeWorldSpaceNormalLength();")
+                ModelingToggleNormalsBtn;
+            button
+                -w 74 -h 25
+                -l "Reset"
+                -c ("ResetCustomVertexNormal();")
+                ModelingResetNormalsBtn;
+        columnLayout -p mainLayout ModelingLayout04;
+            floatSlider
+                -w $WINDOW_WIDTH
+                -v 1
+                -max 30.0
+                -min 0.0
+                -cc ("changeWorldSpaceNormalLength();")
+                ModelingNormalLengthFS;
+            separator
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                ModelingSeparator02;
+
+        rowLayout -nc 3 -p mainLayout ModelingLayout05;
+            floatField 
+                -w 65 -h 20
+                -v 70.0
+                -ed 0
+                -max 180.0
+                -min 0.0
+                ModelingLowAngleFF;
+            floatField 
+                -w 65 -h 20
+                -v 120.0
+                -ed 0
+                -max 180.0
+                -min 0.0
+                ModelingHighAngleFF;
+            // To get the background colors right
+            // They change after the editable toggle
+            floatField
+                -e
+                -ed 1
+                ModelingLowAngleFF; 
+            floatField
+                -e
+                -ed 1
+                ModelingHighAngleFF;
+            checkBox
+                -v 0
+                -l ""
+                -align "right"
+                -cc ("toggleModelingSmoothSelectBtn();")
+                ModelingBtnCheckbox;
+
+        columnLayout -p mainLayout ModelingLayout06;
+            button 
+                -w $WINDOW_WIDTH -h 25
+                -l "Angle Selection"
+                -c ("autoSmoothOrAngleSelection();")
+                ModelingSmoothSelectBtn;
+            separator
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                ModelingSeparator03;
+
+        rowLayout -nc 3 -p mainLayout ModelingLayout06;
+            button 
+                -w 74 -h 25
+                -l "Clean Cap"
+                -c ("optimizeSelectedCap();")
+                ModelingCapOptimazionBtn;
+            button 
+                -w 74 -h 25
+                -l "N-Gons"
+                -c ("selectedAllNGonsOnMesh();")
+                ModelingNGonsBtn;
+
+        columnLayout -p mainLayout ModelingLayout07;
+            separator
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                ModelingSeparator04;
+            button 
+                -w $WINDOW_WIDTH -h 25
+                -l "Random Translator"
+                -c ("openUpRandomTranslator();")
+                ModelingRandTranslatorBtn;
+            separator
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                ModelingSeparator05;
+        rowLayout -nc 2 -p mainLayout ModelingLayout08;
+            button 
+                -w (int($WINDOW_WIDTH * 0.7)) -h 25
+                -l "New Viewport"
+                -c ("createUpNewViewport();")
+                ModelingNewViewportBtn;
+            checkBox
+                -w (int($WINDOW_WIDTH * 0.3)) -h 25
+                -l "Cam"
+                -v false
+                ModelingNewViewportCheckbox;
+
+
+    // Material Section
+        columnLayout -vis false -p mainLayout MaterialLayout01;
+            colorSliderGrp 
+                -vis false
+                -cw3 40 20 85 -h 25
+                -l "Color:"
+                -rgb 0.3 0.3 0.35
+                MaterialColorCSG;
+            textFieldGrp 
+                -vis false
+                -cw2 40 110
+                -l "Name:"
+                -tx "M_"
+                MaterialMatNameTFG;
+            button 
+                -vis false
+                -w $WINDOW_WIDTH -h 25
+                -l "Assign Material" -c ("AssignMaterialToSelectedObj();")
+                MaterialAssignBtn;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 10
+                -st "singleDash"
+                MaterialSeparator01;
+            button 
+                -vis false
+                -w $WINDOW_WIDTH -h 25
+                -l "Preview PBR"
+                -c ("openUpPBRPreview();")
+                MaterialPBRPreviewBtn;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                MaterialSeparator02;
+            button 
+                -vis false
+                -w $WINDOW_WIDTH -h 25
+                -l "Easy ColorID"
+                -c ("openUpEasyColorID();")
+                MaterialColorIDBtn;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                MaterialSeparator03;
+            button 
+                -vis false
+                -w $WINDOW_WIDTH -h 25
+                -l "Material Picker"
+                -c ("activateMaterialPicker();")
+                MaterialMatPickerBtn;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                MaterialSeparator04;
+            button 
+                -vis false
+                -w $WINDOW_WIDTH -h 25
+                -l "Delete unused Nodes"
+                -c ("MLdeleteUnused();")
+                MaterialCleanupBtn;
+
+
+    // UV Section
+        rowLayout -vis false -nc 2 -p mainLayout UVLayout01;
+            text
+                -vis false
+                -w 72 -h 20
+                -l "Cut Angle"
+                UVCutAngleLb;
+            text
+                -vis false
+                -w 72 -h 20
+                -l "Tolerance"
+                UVCutToleranceLb;
+
+        rowLayout -vis false -nc 2 -p mainLayout UVLayout02;
+            floatField
+                -vis false
+                -w 72 -h 25
+                -v 90.0
+                -ed 0
+                UVCutAngleFF;
+            floatField
+                -vis false
+                -w 72 -h 25
+                -v 10.0
+                -ed 0
+                UVCutToleranceFF;
+            floatField
+                -e
+                -ed 1
+                UVCutAngleFF; 
+            floatField
+                -e
+                -ed 1
+                UVCutToleranceFF;
+
+        columnLayout -vis false -p mainLayout UVLayout03;
+            textScrollList
+                -vis off
+                UVDataManualEdgesSL;
+            button
+                -vis false
+                -w $WINDOW_WIDTH -h 25
+                -l "Add additional Edges"
+                -c ("AddSelectedEdgesToSmartUV();")
+                UVAddEdgesBtn;
+            button
+                -vis false
+                -w $WINDOW_WIDTH -h 30
+                -l "Smart UV Unwrap"
+                -c ("DoSmartUVUnwrap();")
+                UVSmartUVBtn;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 15
+                -st "singleDash"
+                UVSeparator01;
+
+        rowLayout -vis false -nc 2 -p mainLayout UVLayout04;
+            button
+                -vis false
+                -w 133 -h 25
+                -l "Map Cylinder"
+                -c ("AutoMapCylinder();")
+                UVMapCylinderBtn;
+            checkBox
+                -vis false
+                -v 0
+                -l ""
+                -align "right"
+                UVMapCylinderCheckbox;
+  
+        columnLayout -vis false -p mainLayout UVLayout05;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                UVSeparator02;
+            button
+                -vis false
+                -w $WINDOW_WIDTH -h 25
+                -l "UV Shell Smoothing"
+                -c ("CreatSmoothingGroupsbyUVShells();")
+                UVShellSmoothingBtn;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                UVSeparator03;
+
+        rowLayout -vis false -nc 2 -p mainLayout UVLayout06;
+            button
+                -vis false
+                -w 72 -h 25
+                -l "Orient Shell"
+                -c ("OrientUVShellsAlongUV();")
+                UVOrientShellsBtn;
+            button
+                -vis false
+                -w 72 -h 25
+                -l "Border Edges"
+                -c ("SelectUVBorderEdges();")
+                UVBorderEdgesBtn;
+
+        rowLayout -vis false -nc 2 -p mainLayout UVLayout07;
+            button
+                -vis false
+                -w 72 -h 25
+                -l "UV Cuts"
+                -c ("ToggleUVCutVisibility();")
+                UVToggleBorderBtn;
+            // 
+            button
+                -vis false
+                -w 72 -h 25
+                -l "Smoothing"
+                -c ("ToggleSmoothingVisibility();") UVToggleSmoothingBtn;
+
+
+        // Export Section
+        rowLayout -vis false -nc 2 -cat 2 "both" 10 -p mainLayout ExportLayout01;
+            button
+                -vis false
+                -w (int($WINDOW_WIDTH * 0.8)) -h 25
+                -l "Quick Export"
+                -c ("quickExportSelectedObjects();")
+                ExportQuickExportBtn;
+            checkBox
+                -vis false
+                -w (int($WINDOW_WIDTH * 0.2)) -h 25
+                -l ""
+                -v false
+                ExportQuickExportCheckbox;
+
+        columnLayout -vis false -p mainLayout ExportLayout02;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                ExportSeparator01;
+            button
+                -vis false
+                -w $WINDOW_WIDTH -h 25
+                -l "Quick Bake Export"
+                -c ("quickBakeExport();")
+                ExportBakeExportBtn;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                ExportSeparator02;
+            button
+                -vis false
+                -w $WINDOW_WIDTH -h 25
+                -l "Create Cage"
+                -c ("createCageFromSelectedMesh();")
+                ExportCreateCageBtn;
+
+
+        // Welder Section
+        rowLayout -vis false -nc 2 -p mainLayout WelderLayout01;
+            button 
+                -vis false
+                -w 75 -h 50
+                -l "Draw"
+                -c ("activateBrushStrokeTool();")
+                WelderDrawBtn;
+            button 
+                -vis false
+                -w 75 -h 50
+                -l "Activate Mesh"
+                -c ("MakePaintable;")
+                WelderActivateBtn;
+            
+        columnLayout -vis false -p mainLayout WelderLayout02;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                WelderSeparator01;
+
+        columnLayout -vis false -co "left" 10 -p mainLayout WelderLayout03;
+            intSlider
+                -vis false
+                -w 130
+                -max 100
+                -min 1 
+                -v 30
+                -cc("resizeBrushSizeGlobally();")
+                WelderBrushSizeIS;
+
+        columnLayout -vis false -p mainLayout WelderLayout04;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 5
+                -st "singleDash"
+                WelderSeparator02;
+
+        columnLayout -vis false -co "left" 25 -p mainLayout WelderLayout05;
+            button
+                -vis false
+                -w 100 -h 25
+                -l "Bake"
+                -c ("bakeWeldToPolyMesh();")
+                WelderBakeBtn;
+
+        columnLayout -vis false -co "left" 15 -p mainLayout WelderLayout06;
+            text
+                -vis false
+                -h 25
+                -l "Size"
+                WelderSizeLb;
+
+        columnLayout -vis false -p mainLayout WelderLayout07;
+            intSliderGrp
+                -vis false
+                -cw 1 50 -cw 2 100
+                -field true
+                -max 500
+                -min 1
+                -fmx 5000   
+                -value 50
+                -cc ("editCreatedWeldCmd();") 
+                -cat 1 "left" 0 
+                -cat 2 "left" 0
+                WelderSizeISG;
+
+        columnLayout -vis false -co "left" 15 -p mainLayout WelderLayout08;
+            text
+                -vis false
+                -h 25
+                -l "Sections"
+                WelderSectionsLb;
+
+        columnLayout -vis false -p mainLayout WelderLayout09;
+            intSliderGrp
+                -vis false
+                -cw 1 50 -cw 2 100
+                -field true
+                -max 32
+                -min 3
+                -fmx 100 
+                -value 12
+                -cc ("editCreatedWeldCmd();") 
+                -cat 1 "left" 0 
+                -cat 2 "left" 0
+                WelderSectionsISG;
+                  
+        columnLayout -vis false -co "left" 15 -p mainLayout WelderLayout10;
+            text
+                -vis false
+                -h 25
+                -l "Divisions"
+                WelderDivisionsLb;
+
+        columnLayout -vis false -p mainLayout WelderLayout11;
+            intSliderGrp
+                -vis false
+                -cw 1 50 -cw 2 100
+                -field true
+                -max 500
+                -min 1
+                -fmx 5000   
+                -value 50
+                -cc ("editCreatedWeldCmd();") 
+                -cat 1 "left" 0 
+                -cat 2 "left" 0
+                WelderDivisionsISG;
+
+
+        // Cable Section
+        columnLayout -vis false -co "left" 25 -p mainLayout CableLayout01;
+            separator
+                -vis false
+                -w 100 -h 15
+                -st "singleDash"
+                CableSeparator01;
+            button
+                -vis false
+                -w 100 -h 30
+                -l "Create"
+                -c ("createCableCmd();")
+                CableCreateBtn;
+            separator
+                -vis false
+                -w 100 -h 25
+                -st "singleDash"
+                CableSeparator02;
+
+        columnLayout -vis false -co "left" 10 -p mainLayout CableLayout02;
+            text
+                -vis false
+                -w $WINDOW_WIDTH -h 20
+                -l "Divisions"
+                -al "left"
+                CableDivisionsLb;
+        columnLayout -vis false -p mainLayout CableLayout03;
+            intSliderGrp
+                -vis false
+                -cw 1 50 -cw 2 100
+                -field true
+                -value 20
+                -cc ("editCreateCableCmd();") 
+                -cat 1 "left" 0 
+                -cat 2 "left" 0
+                CableDivisionsISG;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 10
+                -st "singleDash"
+                CableSeparator03;
+
+        columnLayout -vis false -co "left" 10 -p mainLayout CableLayout04;
+            text
+                -vis false
+                -w $WINDOW_WIDTH -h 20
+                -l "Sections"
+                -al "left"
+                CableSectionsLb;
+
+        columnLayout -vis false -p mainLayout CableLayout05;
+            intSliderGrp
+                -vis false
+                -cw 1 50 -cw 2 100
+                -field true
+                -max 50
+                -min 3
+                -value 20
+                -cc ("editCreateCableCmd();") 
+                -cat 1 "left" 0 
+                -cat 2 "left" 0
+                CableSectionsISG;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 10
+                -st "singleDash"
+                CableSeparator04;
+
+        columnLayout -vis false -co "left" 10 -p mainLayout CableLayout06;
+            text 
+                -vis false
+                -w $WINDOW_WIDTH -h 20
+                -l "Size"
+                -al "left"
+                CableSizeLb;
+
+        columnLayout -vis false -p mainLayout CableLayout07;
+            intSliderGrp 
+                -vis false
+                -cw 1 50 -cw 2 100
+                -field true
+                -max 300
+                -min 0
+                -fmx 5000
+                -value 30
+                -cc ("editCreateCableCmd();") 
+                -cat 1 "left" 0 
+                -cat 2 "left" 0
+                CableSizeISG;
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 10
+                -st "singleDash"
+                CableSeparator05;
+
+        columnLayout -vis false -co "left" 10 -p mainLayout CableLayout08;
+            text 
+                -vis false
+                -w $WINDOW_WIDTH -h 20
+                -l "Smoothness"
+                -al "left"
+                CableSmoothnessLb;
+
+        columnLayout -vis false -p mainLayout CableLayout09;
+            intSliderGrp 
+                -vis false
+                -cw 1 50 -cw 2 100
+                -field true
+                -max 100
+                -min 0
+                -fmx 500
+                -value 0
+                -cc ("editCreateCableCmd();") 
+                -cat 1 "left" 0 
+                -cat 2 "left" 0
+                CableSmoothnessISG;
+
+
+        // Shortcuts Section
+        columnLayout -vis false -co "left" 5 -p mainLayout;
+            optionMenu 
+                -vis false
+                -w $WINDOW_WIDTH -h 25
+                -label "Cmd"
+                -bgc 0.3 0.3 0.32
+                -highlightColor 0.4 0.4 0.42
+                ShortcutsCommandsOM;
+                    menuItem -label "Click";
+                    menuItem -label "Assign Material";
+                    menuItem -label "Safe Bevel";
+                    menuItem -label "Export Clean";
+                    menuItem -label "Welder";
+                    menuItem -label "Cable";
+            separator
+                -vis false
+                -w $WINDOW_WIDTH -h 10
+                -st "singleDash"
+                ShortcutsSeparator01;
+
+        rowLayout -vis false -nc 3 -p mainLayout;
+            button 
+                -vis false
+                -w 50 -h 30
+                -l "Shelf"
+                -c ("PrintSomethingSoNice();")
+                shortcutsAddToShelfBtn;
+            button 
+                -vis false
+                -w 50 -h 30
+                -l "Hotkey"
+                -c ("PrintSomethingSoNice();")
+                shortcutsHotkeyBtn;
+            button 
+                -vis false
+                -w 50 -h 30
+                -l "Marking"
+                -c ("PrintSomethingSoNice();")
+                shortcutsAddToMMBtn;
+
+
+    showWindow $mainWindowName;
+    window -e -h 305 -w $WINDOW_WIDTH -bgc 0.3 0.3 0.32 -vis on -s 0 $mainWindowName;
+
+    // Global strings
+    global string $allSelectedCurves[];
+    global string $createdBrushes[];
+}
+
+
+// --------------------------------------------------------
+// Warning Procedure
+proc warningMessage(string $message)
+{
+    warning ("ERROR: " + $message);
+}
+
+
+// ---------------------------------------------------------
+// Modeling functions
+
+global proc safeBevelFunction()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Bevels very nice! Very safe! Very wow!";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    // Get checkbox for offset option
+    int $hasOffset = `checkBox -q -v ModelingOffsetCheckbox`;
+    string $activeSel[] = `ls -sl -an -fl`;
+
+    if (!`size($activeSel)`) 
+    { warningMessage("No objects selected!");return; }
+
+    // Get all hard edges
+    ConvertSelectionToEdges;
+    resetPolySelectConstraint;
+    polySelectConstraint -m 2 -t 0x8000 -sm 1;
+    polySelectConstraint -m 0;
+
+    string $createdExtrudeNode = "";
+    if($hasOffset)
+    {
+        // Detach all hard edges
+        DetachComponent;
+        // Make the splitEdgeNode invisible
+        string $shapeNode[] = `listRelatives -s $activeSel[0]`;
+        select -r $shapeNode[0];
+        string $splitEdgeNode[] = `listConnections -t "polySplitEdge"`;
+        setAttr ($splitEdgeNode[0] + ".isHistoricallyInteresting") 0;
+
+
+        // Toggle object selection mode
+        maintainActiveChangeSelectMode($activeSel[0], 1);
+
+        // Extrude everything with offset and rename the node
+        ConvertSelectionToFaces;
+        string $extrudeNode[] = `polyExtrudeFacet -constructionHistory 1 
+                    -keepFacesTogether 1 -pvx 0 -pvy 0 -pvz 0 -divisions 1
+                    -twist 0 -taper 1 -off 0.5 -thickness 0 -smoothingAngle 30`;
+        $extrudeNode[0] = `rename $extrudeNode[0] "SafeOffset"`;
+        $createdExtrudeNode = $extrudeNode[0];
+        string $extrudedFaces[] = `ls -sl -an -fl`;
+
+        // Delete all redundant faces
+        GrowPolygonSelectionRegion;
+        InvertSelection;
+        delete;
+
+        // Make the deleteComponentNode invisible
+        select -r $shapeNode[0];
+        string $deleteComponentNode[] = `listConnections -t "deleteComponent"`;
+        setAttr ($deleteComponentNode[0] + ".isHistoricallyInteresting") 0;
+        
+        // Merge all close vertices (undo DetachComponent)
+        maintainActiveChangeSelectMode($activeSel[0], 1);
+        ConvertSelectionToVertices;
+        // Hide the mergeVertexNode in the channelbox
+        string $mergeVertexNode[] = `polyMergeVertex  -d 0.01`;
+        setAttr ($mergeVertexNode[0] + ".isHistoricallyInteresting") 0;
+
+        maintainActiveChangeSelectMode($activeSel[0], 1);        
+    
+        // Select all hard edges
+        ConvertSelectionToEdges;
+        resetPolySelectConstraint;
+        polySelectConstraint -m 2 -t 0x8000 -sm 1;
+        polySelectConstraint -m 0;
+    }   
+
+    // Bevel
+    string $bevelNode[] = `polyBevel3 -fraction 0.0 -sg 1 -offset 0.2
+                -oaf 1 -af 1 -d 1 -mitering 0 -miterAlong 0 -chamfer 1 
+                -ws 1 -smoothingAngle 30 -subdivideNgons 1 -mergeVertices 1 
+                -mergeVertexTolerance 0.0001 -miteringAngle 180 -angleTolerance 180 
+                -ch 1`;
+    $bevelNode[0] = `rename $bevelNode[0] "SafeBevel"`;
+
+    maintainActiveChangeSelectMode($activeSel[0], 1);
+    select -r $activeSel[0];
+    // Add Attributes to Channelbox
+    addAttr -ln "SBFraction" -at "double" 
+                -ct "SafeBevel" -dv 0 -k true -hnv true -min 0
+                -hxv true -max 1 -sn "SBf";
+    addAttr -ln "SBSegments" -at "long" 
+                -ct "SafeBevel" -dv 1 -k true -hnv true -min 1 -sn "SBs";
+    if ($hasOffset)
+        { addAttr -ln "SBOffset" -at "float" 
+                    -ct "SafeBevel" -dv 0.5 -k true -hnv true -min 0 -sn "SBo"; }
+    addAttr -ln "SBCleanup" -at "bool" 
+                -ct "SafeBevel" -k true -dv false;
+    // Hidden data attributes
+    addAttr -ln "SBDataCleanupScriptJob" -at "double"
+                -ct "SafeBevel" -k false;
+
+    // Create ScriptJobs
+    setAttr ($activeSel[0] + ".SBDataCleanupScriptJob") 
+                `scriptJob -ac ($activeSel[0] + ".SBCleanup") 
+                ("deleteAttrAndScriptJob(\"" + $activeSel[0] + "\", "
+                 + $hasOffset + ");")`;    
+
+    // Connect Attributes
+    connectAttr ($activeSel[0] + ".SBFraction") ($bevelNode[0] + ".fraction");
+    connectAttr ($activeSel[0] + ".SBSegments") ($bevelNode[0] + ".segments");
+    if ($hasOffset)
+        { connectAttr ($activeSel[0] + ".SBOffset") 
+            ($createdExtrudeNode + ".offset"); }
+}
+
+
+global proc deleteAttrAndScriptJob(string $selection, int $hasOffset)
+{
+    global int $executeCleanupChangedScriptJobID;
+    global int $executeDeleteOffsetScriptJobID;
+    deleteAttr ($selection + ".SBFraction");
+    deleteAttr ($selection + ".SBSegments");
+    if ($hasOffset)
+        { deleteAttr ($selection + ".SBOffset"); }
+    deleteAttr ($selection + ".SBCleanup");
+
+    print ("\n" + $selection + ".SBDataCleanupScriptJob\n");
+    int $scriptJobID = `getAttr ($selection + ".SBDataCleanupScriptJob")`;
+    evalDeferred("scriptJob -k " + $scriptJobID + ";");
+
+    // Delete data attributes
+    deleteAttr ($selection + ".SBDataCleanupScriptJob");
+}
+
+
+global proc liveBoolFunction()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Acts like the boolean difference operation. " +
+                    "After the boolean operation you can move, " + 
+                    "rotate or scale the mesh around. \n" + 
+                    "Delete the history to bake the operation " +
+                    "onto the mesh. The LiveBoolObjects can be " +
+                    "deleted afterwards.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    string $activeSel[] = `ls -sl -an -fl`;
+
+    if (`size($activeSel)` < 2)
+        { warning "ERROR: Selection is invalid!"; return; }
+
+    string $newMesh[] = `polyCBoolOp -op 2 -ch 1 -preserveColor 0 -classification 1`;
+    string $newMeshName = $activeSel[0];
+    string $intermediateObj = `rename $activeSel[0] ($activeSel[0] + "_intermediate")`;
+    rename $newMesh[0] $newMeshName;
+
+    // Assign the same layer to the new mesh
+    string $layerInput[] = `listConnections -type displayLayer $intermediateObj`;
+    if (size($layerInput))
+    { connectAttr ($layerInput[0] + ".drawInfo") ($newMeshName + ".drawOverride"); }
+
+    string $newSelection = "";
+    // Turn on visibility and set the wireframe color
+    for ($i=1; $i<size($activeSel); $i++)
+    {
+        select -r $activeSel[$i];
+        string $transformNode[] = `listRelatives -c`;
+        select -r $transformNode[0];
+        Unparent;
+        color -rgb 0.6 0.2 0.2;
+        setAttr ($transformNode[0] + ".visibility") 1;
+        print("\n\n" + $transformNode[0] + ".visibility 1\n");
+        string $shapeNode[] = `listRelatives -s`;
+        setAttr ($shapeNode[0] + ".intermediateObject") 0;
+        setAttr ($shapeNode[0] + ".overrideEnabled") 1;
+        setAttr ($shapeNode[0] + ".overrideShading") 0;
+        setAttr ($shapeNode[0] + ".overrideTexturing") 0;
+        string $tempTransformNode = `rename $transformNode[0] "LiveBoolObject"`;
+        // Set the first transform node to be the new selection
+        if ($i) { $newSelection = $tempTransformNode; }
+        delete $activeSel[$i];
+    }
+
+    // Select the first transform node
+    select -r $newSelection;
+    MoveTool;
+}
+
+
+global proc faceWeightedNormalsOnSelectedFaces()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Custom vertex normals for selected Faces ";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    string $allFaces[] = `ls -sl -an -fl`;
+    // Check if selection is empty
+    if (!`size($allFaces)`)
+        { warning "ERROR: Selection is invalid!"; return; }
+    // Check if faces are selected
+    if (!size(`filterExpand -sm 34`))
+    { warning "ERROR: No face selected!";return; }
+    
+    // Get object name
+    toggleSelMode;
+    toggleSelMode;
+    selectMode -object;
+    string $object[] = `ls -sl -an -fl`;
+    
+    // Create temp UVSet and create UVs
+    string $prevUVSet[] = `polyUVSet -q -currentUVSet $object`;
+    string $createdUVSet[] = `polyUVSet -create -uvSet "tempUVSet" $object`;
+    polyUVSet -currentUVSet -uvSet $createdUVSet[0] $object;
+    string $planarProjectionNode[] = `polyPlanarProjection -md c`;
+    setAttr ($planarProjectionNode[0] + ".isHistoricallyInteresting") false;
+
+    // Select the faces again
+    ConvertSelectionToFaces;
+    select -r $allFaces[0];
+    for ($i=1; $i<size($allFaces); $i++)
+    {
+        select -add $allFaces[$i];
+    }
+
+    // Create UV Shells
+    // Soft all edges that are connected to the border
+    ConvertSelectionToEdges;
+    string $mapCutNode[] = `polyMapCut -ch 1`;
+    setAttr ($mapCutNode[0] + ".isHistoricallyInteresting") false;
+
+    GrowPolygonSelectionRegion;
+    // Make the node isHistoricallyInteresting false
+    string $softEdgeNode[] = `polySoftEdge -a 180 -ch 1`;
+    setAttr ($softEdgeNode[0] + ".isHistoricallyInteresting") false;
+
+
+    ConvertSelectionToFaces;
+    select -r $allFaces[0];
+    for ($i=1; $i<size($allFaces); $i++)
+    {
+        select -add $allFaces[$i];
+    }
+
+
+    // Get UV Shell ID
+    int $UVShellID[] = `polyEvaluate -usi`;
+
+    // Remove duplicates
+    int $tempArray[];
+    int $index = 0;
+    for( $i = 0 ; $i < size($UVShellID) ; $i++ )
+    {
+        $entry = true;
+        for( $j = 0 ; $j < $i ; $j++ )
+        {
+            if( $UVShellID[$i] == $UVShellID[$j] ) //duplicate
+                $entry = false;
+        }
+        if( $entry == true )
+        {
+            $tempArray[$index] = $UVShellID[$i];
+            $index++;
+        }
+    }
+    clear($UVShellID);
+    $UVShellID = $tempArray;
+
+
+    // Get one face per ID
+    string $containingFaces[] = $allFaces;
+    for ($i=0; $i<size($UVShellID); $i++)
+    {
+        string $firstFace = $containingFaces[0];
+        select -r $containingFaces[0];
+        polySelectBorderShell 0;
+
+        // Remove all faces of this shell
+        string $activeShell[] = `ls -sl -an -fl`;
+        $containingFaces = stringArrayRemove($activeShell, $containingFaces);
+
+        // Add the first face to the string again
+        stringArrayInsertAtIndex(size($containingFaces) + 1, $containingFaces, $firstFace);
+    }
+
+    for($i=0; $i<size($containingFaces); $i++)
+    {
+        vector $averageShell = <<0, 0, 0>>; 
+        select -r $containingFaces[$i];
+        polySelectBorderShell 0;
+        string $UVShellFaces[] = `ls -sl -an -fl`;
+        vector $averageFace = << 0, 0, 0 >>;
+        for ($j in $UVShellFaces)
+        {
+            select -r $j;
+            ConvertSelectionToVertices;
+            // Reset normal 
+            polyNormalPerVertex -ufn true;
+
+            vector $averageVtx = << 0, 0, 0 >>;
+            string $Vertices[] = `ls -sl -an -fl`;
+            for ($k in $Vertices)
+            {
+                float $vtxNormal[] = `polyNormalPerVertex -q -xyz`;
+                // Get the average of x, y, z
+                float $x, $y, $z;
+                for ($l=0; $l<size($vtxNormal); $l+=3)
+                {
+                    $x += $vtxNormal[$l];
+                    $y += $vtxNormal[$l+1];
+                    $z += $vtxNormal[$l+2];
+                }
+                $x = $x / (size($vtxNormal) / 3);
+                $y = $y / (size($vtxNormal) / 3);
+                $z = $z / (size($vtxNormal) / 3);
+
+                $averageVtx = 
+                     << $averageVtx.x + $x, 
+                        $averageVtx.y + $y,
+                        $averageVtx.z + $z>>;
+            }
+            // Get the average of all vertices connected to the face
+            $averageFace = 
+                     << $averageFace.x + ($averageVtx.x / (size($Vertices))), 
+                        $averageFace.y + ($averageVtx.y / (size($Vertices))),
+                        $averageFace.z + ($averageVtx.z / (size($Vertices)))>>;
+        }
+        // Get the average of all faces making up the shell
+        $averageShell = 
+                     << $averageFace.x / (size($UVShellFaces)), 
+                        $averageFace.y / (size($UVShellFaces)),
+                        $averageFace.z / (size($UVShellFaces))>>;
+
+        for ($j in $UVShellFaces)
+        {
+            select -r $j;
+            ConvertSelectionToVertices;
+            string $editNormalNode[] = `polyNormalPerVertex -x ($averageShell.x) -y ($averageShell.y) -z ($averageShell.z)`;
+            setAttr ($editNormalNode[0] + ".isHistoricallyInteresting") false;
+        }
+    }
+
+    // Delete UV Set and rename the node
+    polyUVSet -delete -uvSet $createdUVSet[0];
+    polyUVSet -currentUVSet -uvSet $prevUVSet[0] $object;
+
+    maintainActiveChangeSelectMode($object[0], 1);
+    string $shapeNode[] = `listRelatives -s $object[0]`;
+    select -r $shapeNode;
+    string $deleteUVSetNode[] = `listConnections -type "deleteUVSet"`;
+    rename $deleteUVSetNode "FaceWeightedNormals";
+
+    select -cl;
+}
+
+
+global proc ResetCustomVertexNormal()
+{
+    string $selection[] = `ls -sl -an -fl`;
+    // Check if selection is empty
+    if (!size($selection))
+    { warning "ERROR: Nothing selected!"; return; }
+    // Check if vertices are selected 
+    // If not convert selection to vertices
+    if (!size(`filterExpand -sm 31`)) // 31 = Vertices
+    { ConvertSelectionToVertices; }
+
+    polyNormalPerVertex -ufn true;
+}
+
+
+global proc changeWorldSpaceNormalLength()
+{
+    // Get the active diplay normals state
+    int $isDisplayed[] = `polyOptions -q -dn`;
+    // Only  query and change the length if the normals are visible
+    if ($isDisplayed[0])
+    {
+        float $size = `floatSlider -q -v ModelingNormalLengthFS`;
+        polyOptions -sn $size; 
+    }
+}
+
+
+global proc toggleModelingSmoothSelectBtn()
+{
+    // Get checkbox state and set the button consequently
+    int $activeState = `checkBox -q -v ModelingBtnCheckbox`;
+
+    // If the checkbox is checked the mode swaps to Angle Selection
+    if ($activeState)
+    {
+        button -e -l "Auto Smooth" ModelingSmoothSelectBtn;
+        floatField -e -v 30.0 ModelingLowAngleFF;
+        floatField -e -ed 0 ModelingHighAngleFF;
+    }
+    else
+    {
+        button -e -l "Angle Selection" ModelingSmoothSelectBtn;
+        floatField -e -v 70.0 ModelingLowAngleFF;
+        floatField -e -ed 1 ModelingHighAngleFF;
+    }
+}
+
+
+global proc autoSmoothOrAngleSelection()
+{
+    // Get the current values of the floatFields
+    float $lowAngle = `floatField -q -v ModelingLowAngleFF`;
+    float $highAngle = `floatField -q -v ModelingHighAngleFF`;
+
+    // Flip the values if lowAngle has a higher value
+    if ($lowAngle > $highAngle)
+    {
+        float $tempValue = $highAngle;
+        $highAngle = $lowAngle;
+        $lowAngle = $tempValue; 
+    }
+
+
+    // Get the active state to check wheter its Angle Selection Mode or Auto Smooth
+    int $activeState = `checkBox -q -v ModelingBtnCheckbox`;
+
+    if ($activeState)
+    {
+        polySoftEdge -a $lowAngle -ch 1;
+    }
+    else
+    {
+        ConvertSelectionToEdges;
+        polySelectConstraint -m 2 -t 0x8000 -a on -ab $lowAngle $highAngle;
+        polySelectConstraint -m 0;
+    }
+    
+}
+
+
+global proc optimizeSelectedCap()
+{
+    string $selectedFace[] = `ls -sl -an -fl`;
+    // Check if selection is empty
+    if (!size($selectedFace))
+    { warning "ERROR: Nothing selected!"; return; }
+    // Check if faces are selected
+    if (!size(`filterExpand -sm 34`)) // 34 = Faces
+    { warning "ERROR: No face selected!"; return; }
+    
+    // Get the object name
+    toggleSelMode;
+    toggleSelMode;
+    selectMode -object;
+    string $object[] = `ls -sl -an -fl`;
+    string $layerInput[] = `listConnections -type displayLayer $object[0]`;
+    ConvertSelectionToFaces;
+    select -r $selectedFace[0];
+
+    // Separate face from mesh to reset vertex IDs
+    string $polyChipOffNode[] = `polyChipOff -ch 1 -kft 1 -dup 0 -off 0`;
+    setAttr ($polyChipOffNode[0] + ".isHistoricallyInteresting") 0;
+    // Get the shell id
+    int $activeShellID[] = `polyEvaluate -as`;
+    int $shellCount[] = `polyEvaluate -s`;
+
+    // Placeholder for separated mesh
+    string $separatedMesh = "";
+    string $allMeshes[];
+    if ($shellCount[0] != 1)
+    {
+        maintainActiveChangeSelectMode($object[0], 1);
+        // Separate
+        string $createdMeshes[] = `polySeparate -sss $activeShellID[0]`;
+        // Set separate node invisible
+        setAttr ($createdMeshes[size($createdMeshes) - 1]
+                + ".isHistoricallyInteresting") 0;
+
+        // Check which mesh is the seperated one
+        for ($i=0; $i<(size($createdMeshes) - 1); $i++)
+        {
+            $allMeshes[$i] = $createdMeshes[$i];
+            select -r $createdMeshes[$i];
+            // Set the new mesh to the one just separated
+            int $faceCount[] = `polyEvaluate -f`;
+            if ($faceCount[0] == 1)
+                { $separatedMesh = $createdMeshes[$i]; }
+        }
+        select -r $separatedMesh;
+    }
+
+    // Connect all outer vertices
+    ConvertSelectionToVertices;
+    while(true){
+        string $selectedVertices[] = `ls -sl -an -fl`;
+        int $secondIndex = 0;
+
+        for ($i=0; $i<size($selectedVertices); $i+=2)
+        {
+            $secondIndex = $i + 2;
+            if ($secondIndex >= size($selectedVertices))
+                { $secondIndex = 0; }
+
+            // Connect two vertices
+            string $polyConnectNode[] = 
+                        `polyConnectComponents 
+                        -ch 1 -insertWithEdgeFlow 0 -adjustEdgeFlow 1
+                        ($selectedVertices[$i]) 
+                        ($selectedVertices[$secondIndex])`;
+            setAttr ($polyConnectNode[0] + ".isHistoricallyInteresting") 0;
+
+            // Break out of loop if vertex count is 5 and it ran once
+            if (size($selectedVertices) == 5  && $i == 2) { break; }
+            // Break out of loop if vertex count is 4
+            else if (size($selectedVertices) == 4) { break; }
+
+        }
+
+        maintainActiveChangeSelectMode($object[0], 1);
+        ConvertSelectionToFaces;
+        polySelectConstraint -m 2 -t 0x0008 -sz 3;
+        polySelectConstraint -m 0;
+        string $selectedFace[] = `ls -sl -an -fl`;
+        ConvertSelectionToVertices;
+        string $newVertices[] = `ls -sl -an -fl`;
+        // break out of the loop when the last face has only 3 vertices
+        if (size($newVertices) <= 3) { break; }
+    }
+
+    if ($shellCount[0] != 1)
+    {
+        maintainActiveChangeSelectMode($object[0], 1);
+        string $tempName = $object[0]; 
+        rename $object[0] ($object[0] + "_intermediate");
+        
+        string $tempMeshArray[] = { $separatedMesh };
+        string $oldMesh[] = stringArrayRemove($tempMeshArray, $allMeshes);
+        select -r $separatedMesh;
+        select -add $oldMesh[0];
+
+        string $uniteNode[] = `polyUnite -ch 1 -muv 1 -op -n $tempName`;
+        rename $uniteNode[1] "CapOptimization";
+        if (size($layerInput))
+        { connectAttr 
+                ($layerInput[0] + ".drawInfo") 
+                ($uniteNode[0] + ".drawOverride"); }
+    }
+    ConvertSelectionToVertices;
+    string $mergeVertexNode[] = `polyMergeVertex  -d 0.001 -am 1 -ch 1`;
+    setAttr ($mergeVertexNode[0] + ".isHistoricallyInteresting") 0;
+    ConvertSelectionToFaces;
+    select -cl;
+}
+
+
+global proc selectedAllNGonsOnMesh()
+{
+    string $sel[] = `ls -sl -an -fl`;
+    ConvertSelectionToFaces;
+    polySelectConstraint -m 2 -t 0x0008 -sz 3;
+    polySelectConstraint -m 0;
+    if (!size(`ls -sl`))
+    {
+        maintainActiveChangeSelectMode($sel[0], 1);
+        select -cl;
+    }
+}
+
+
+global proc openUpRandomTranslator()
+{
+    string $windowName = "RandTranslator";
+        
+    if ( `window -q -ex $windowName` == true )
+    {
+        deleteUI -window $windowName;
+    }
+    
+    window -s 0 -tlb 1 $windowName;
+    
+    string $selObj[] = `ls -sl -fl -an`;
+    
+    string $mainLayout = `columnLayout`; 
+            
+    textField -w 120 -ed false -text "Max Value";
+    rowLayout -nc 3 -p $mainLayout;
+    textField -w 40 -ed false -text "X";
+    textField -w 40 -ed false -text "Y";
+    textField -w 40 -ed false -text "Z";
+    
+    rowLayout -nc 3 -p $mainLayout;
+    floatField -w 40 -v 10.0 -pre 1 RandomMaxXFF;
+    floatField -w 40 -v 10.0 -pre 1 RandomMaxYFF;
+    floatField -w 40 -v 10.0 -pre 1 RandomMaxZFF;
+    
+    columnLayout -p $mainLayout;
+    textField -w 120 -ed false -text "Min Value";
+    
+    rowLayout -nc 3 -p $mainLayout;
+    textField -w 40 -ed false -text "X";
+    textField -w 40 -ed false -text "Y";
+    textField -w 40 -ed false -text "Z";
+    rowLayout -nc 3 -p $mainLayout;
+    floatField -w 40 -v (-10.0) -pre 1 RandomMinXFF;
+    floatField -w 40 -v (-10.0) -pre 1 RandomMinYFF;
+    floatField -w 40 -v (-10.0) -pre 1 RandomMinZFF;
+    
+    columnLayout -p $mainLayout;
+    optionMenu -w 120 objectName;
+            menuItem -label "Move";
+            menuItem -label "Rotate";
+            menuItem -label "Scale";
+    rowLayout -nc 1 -cal 1 "right" -p $mainLayout;
+    button -bgc 0.3 0.3 0.31 -w 120 -l "Translate" -c ("randomTranslateCmd();");
+    
+    window -e -wh 124 180 $windowName;
+    showWindow $windowName;  
+}
+
+
+global proc randomTranslateCmd()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Translates, scales or rotates randomly " +
+                    "by the specified values.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    float $maxX = `floatField -q -v RandomMaxXFF`;
+    float $maxY = `floatField -q -v RandomMaxYFF`;
+    float $maxZ = `floatField -q -v RandomMaxZFF`;
+
+    float $minX = `floatField -q -v RandomMinXFF`;
+    float $minY = `floatField -q -v RandomMinYFF`;
+    float $minZ = `floatField -q -v RandomMinZFF`;
+    
+    string $translateMode = `optionMenu -q -v objectName`;
+    string $mode;
+    
+    switch ($translateMode)
+    {
+        case "Move":
+        $mode = "move";
+        break;
+        case "Scale":
+        $mode = "scale";
+        break;
+        case "Rotate":
+        $mode = "rotate";
+        break;
+        
+    }
+   
+    vector $randMax = << $maxX,$maxY,$maxZ >>;  // maximum x,y,z randomizations
+    vector $randMin = << $minX,$minY,$minZ >>;  // minimum x,y,z randomizations
+    for ($object in `ls -sl -tr`)
+    eval(
+        $mode + " " + 
+        `rand ($randMin.x) ($randMax.x)` + " " + 
+        `rand ($randMin.y) ($randMax.y)` + " " +
+        `rand ($randMin.z) ($randMax.z)` + " " +
+        $object
+        );
+}
+
+
+global proc createUpNewViewport()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Creates a new window with another viewport. " +
+                    "If the checkbox is selected a new camera is " +
+                    "created in the new viewport.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+//TODO: FIXME: Create cycle through camera button in the top bar
+    string $newViewportName = "NewViewport";
+
+    int $count = 1;
+    while(true)
+    { 
+        if (`window -q -ex $newViewportName`)
+        {
+            $newViewportName = "NewViewport";
+            $newViewportName += $count;
+            $count++;
+        }
+        else
+        { break; }
+    }
+
+    window -tlb 1 $newViewportName;
+    paneLayout;
+    modelPanel;
+
+    showWindow $newViewportName;
+    window -e -w 800 -h 600 $newViewportName;
+
+    if (`checkBox -q -v ModelingNewViewportCheckbox`)
+    {
+        CreateCameraFromView;
+    }
+
+}
+
+
+// ---------------------------------------------------------
+// Material functions
+
+global proc AssignMaterialToSelectedObj()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Assign a new material to any selected " +
+                    "objects or components with the given " +
+                    "color and name.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    float $color[] = `colorSliderGrp -q -rgb MaterialColorCSG`;
+    string $matName = `textFieldGrp -q -tx MaterialMatNameTFG`;
+    string $activeSel[] = `ls -sl -an -fl`;
+
+    // Check if the selection is emtpy
+    if (!size($activeSel)) { warningMessage("Nothing selected!"); return; }
+
+    // Create shadingNode
+    string $shadingNode = `shadingNode -asShader lambert -name $matName`;
+    // Set the shadingNode color to the chosen Color
+    setAttr ($shadingNode + ".colorR") $color[0];
+    setAttr ($shadingNode + ".colorG") $color[1];
+    setAttr ($shadingNode + ".colorB") $color[2];
+    // Assign it to all selected meshes
+    for ($i=0; $i<size($activeSel); $i++)
+    {
+        select -r $activeSel[$i];
+        hyperShade -assign $shadingNode;
+    }
+}
+
+
+global proc openUpPBRPreview() 
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Open up a PBR preview window to preview " +
+                    "already existing maps in Maya.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+// TODO: Implement openUpPBRPreview function and video
+    print("Nothing happens -> PBR Preview doesn't exist");
+}
+
+
+global proc openUpEasyColorID()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Select any mesh or specific faces and " +
+                    "click the button with the desired color.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    string $colorIDWindowName = "EasyColorID";
+
+    if ( `window -q -ex $colorIDWindowName` == true )
+    {   deleteUI -window $colorIDWindowName;   }
+
+    window -tlb 1 $colorIDWindowName;
+    columnLayout mainLayout;
+        text -h 5 -l "";
+    rowLayout -nc 4 -p mainLayout;
+        button -w 30 -h 30 -l "" -bgc 1.0 0.0 0.0 -c ("assignIndividualMaterial(1.0, 0.0, 0.0, \"red\");");
+        button -w 30 -h 30 -l "" -bgc 0.0 1.0 0.0 -c ("assignIndividualMaterial(0.0, 1.0, 0.0, \"green\");");
+        button -w 30 -h 30 -l "" -bgc 0.0 0.0 1.0 -c ("assignIndividualMaterial(0.0, 0.0, 1.0, \"blue\");");
+        button -w 30 -h 30 -l "" -bgc 1.0 1.0 0.0 -c ("assignIndividualMaterial(1.0, 1.0, 0.0, \"yellow\");");
+    rowLayout -nc 4 -p mainLayout;
+        button -w 30 -h 30 -l "" -bgc 0.5 0.0 0.5 -c ("assignIndividualMaterial(0.5, 0.0, 0.5, \"purple\");");
+        button -w 30 -h 30 -l "" -bgc 1.0 0.0 1.0 -c ("assignIndividualMaterial(1.0, 0.0, 1.0, \"magenta\");");
+        button -w 30 -h 30 -l "" -bgc 0.0 0.0 0.5 -c ("assignIndividualMaterial(0.0, 0.0, 0.5, \"darkblue\");");
+        button -w 30 -h 30 -l "" -bgc 1.0 0.7 0.0 -c ("assignIndividualMaterial(1.0, 0.7, 0.0, \"orange\");");
+    rowLayout -nc 4 -p mainLayout;
+        button -w 30 -h 30 -l "" -bgc 0.5 0.0 0.0 -c ("assignIndividualMaterial(0.5, 0.0, 0.0, \"darkred\");");
+        button -w 30 -h 30 -l "" -bgc 0.0 1.0 1.0 -c ("assignIndividualMaterial(0.0, 1.0, 1.0, \"cyan\");");
+        button -w 30 -h 30 -l "" -bgc 0.6 1.0 0.6 -c ("assignIndividualMaterial(0.6, 1.0, 0.6, \"lightgreen\");");
+        button -w 30 -h 30 -l "" -bgc 1.0 0.9 0.0 -c ("assignIndividualMaterial(1.0, 0.9, 0.0, \"gold\");");
+    rowLayout -nc 4 -p mainLayout;
+        button -w 30 -h 30 -l "" -bgc 1.0 1.0 1.0 -c ("assignIndividualMaterial(1.0, 1.0, 1.0, \"white\");");
+        button -w 30 -h 30 -l "" -bgc 0.7 0.7 0.7 -c ("assignIndividualMaterial(0.7, 0.7, 0.7, \"lightgrey\");");
+        button -w 30 -h 30 -l "" -bgc 0.3 0.3 0.3 -c ("assignIndividualMaterial(0.3, 0.3, 0.3, \"darkgrey\");");
+        button -w 30 -h 30 -l "" -bgc 0.0 0.0 0.0 -c ("assignIndividualMaterial(0.0, 0.0, 0.0, \"black\");");
+
+    columnLayout -p mainLayout;
+        button -w 128 -h 30 -l "Delete unused nodes" -c ("MLdeleteUnused;");
+
+    showWindow $colorIDWindowName;
+    window -e -bgc 0.2 0.2 0.25 -w 130 -s 0 -vis on $colorIDWindowName;
+}
+
+global proc assignIndividualMaterial(float $R, float $G, float $B, string $name)
+{
+    string $activeSel[] = `ls -sl -an -fl`;
+    // Check if the selection is emtpy
+    if (!size($activeSel)) { warning "ERROR: Nothing selected!"; return; }
+
+    // Get all materials in the hyperShade
+    string $assignedMaterials[] = `ls -mat`;
+    int $hasAttribute = false;
+    int $materialID = 0;
+
+    for ($i=0; $i<size($assignedMaterials); $i++)
+    {
+        // If the attribute exist
+        if(!catchQuiet(`getAttr ($assignedMaterials[$i] + ".EC" + $name)`))
+        {
+            $hasAttribute = true;
+            $materialID = $i;
+        }
+    }
+
+    if ($hasAttribute)
+    {
+        for ($i=0; $i<size($activeSel); $i++)
+        {
+            select -r $activeSel[$i];
+            hyperShade -assign $assignedMaterials[$materialID];
+        }
+    }else{
+        // Create Material
+        string $shadingNode = `shadingNode -asShader lambert -name ("ColorID" + $name)`;
+        // Set the shadingNode color to the chosen Color
+        setAttr ($shadingNode + ".colorR") $R;
+        setAttr ($shadingNode + ".colorG") $G;
+        setAttr ($shadingNode + ".colorB") $B;
+
+        // Create Attribute
+        addAttr -ln ("EC"+ $name) -at "bool" 
+            -ct "EasyColorID" -dv 0 -k false -hnv true -min 0
+            -hxv true -max 1 -sn "SBf";
+
+        for ($i=0; $i<size($activeSel); $i++)
+        {
+            select -r $activeSel[$i];
+            hyperShade -assign $shadingNode;;
+        }
+    }
+}
+
+
+global proc activateMaterialPicker()
+{
+// TODO: FIXME: Only selects the first material of the selected object 
+
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Select the mesh you want to assign a given " +
+                    "material to and activate the material picker. " +
+                    "After the activation click on any material ";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    global string $previousSelection[];
+    clear($previousSelection);
+    $previousSelection = `ls -sl -an -fl`;
+    global int $SelectionChangedJobID;
+    $SelectionChangedJobID = `scriptJob -e "SelectionChanged" 
+            ("MaterialPickerToSelection();")`;
+}
+
+global proc killSelectionChangedScriptJob()
+{
+    global int $SelectionChangedJobID;
+    evalDeferred("scriptJob -k " + $SelectionChangedJobID + ";");
+}
+
+
+global proc MaterialPickerToSelection()
+{
+    global string $previousSelection[];
+    global int $SelectionChangedJobID;
+    string $newSel[] = `ls -sl -an -fl`;
+
+    if (size($previousSelection))
+    {
+        // Select all materials assigned to the selected objects
+        hyperShade -smn;
+        string $assignedMaterials[] = `ls -sl -mat`;
+
+        // Assign materials to first selection
+        select -r $previousSelection[0];
+        hyperShade -assign $assignedMaterials[0];
+
+        if (size($previousSelection) > 1)
+        {
+            for ($i=1; $i<size($previousSelection); $i++)
+            {
+                select -r $previousSelection[$i];
+                hyperShade -assign $assignedMaterials[0];
+            }
+        }
+    }
+    // Kill the script job
+    evalDeferred("killSelectionChangedScriptJob()");
+    clear($previousSelection);
+}
+
+
+// ---------------------------------------------------------
+// UV functions
+
+global proc AddSelectedEdgesToSmartUV()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Add any arbitrary edge to the Smart UV Unwrap. " +
+                    "All added edges are saved until the next " +
+                    "Smart UV Unwrap is executed.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    string $sel[] = `ls -sl -an -fl`;
+    for ( $i=0; $i<size($sel); $i++ )
+    {
+       textScrollList -e -a $sel[$i] UVDataManualEdgesSL;
+    }
+}
+
+
+global proc DoSmartUVUnwrap()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "All edges within the angle tolerance are cutted " +
+                    "and the object is unfolded afterwards. \n" +
+                    "NOTE: All cylindrical objects are not unfolded " +
+                    "in a proper way.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    float $cutAngle = `floatField -q -v UVCutAngleFF`;
+    float $maxAngle = $cutAngle + `floatField -q -v UVCutToleranceFF`;
+    $cutAngle -= (`floatField -q -v UVCutToleranceFF`);
+
+    string $sel[] = `ls -sl -an -fl`;
+    
+    ConvertSelectionToFaces;
+    string $allFaces[]  = `ls -sl -an -fl`;
+    polyPlanarProjection -md c;
+    
+    ConvertSelectionToEdges;
+    polySelectConstraint -m 2 -t 0x8000 -a on -ab $cutAngle $maxAngle;
+    polySelectConstraint -m 0;
+
+    string $manualEdges[] = `textScrollList -q -ai UVDataManualEdgesSL`;
+    for ( $i=0; $i<size($manualEdges); $i++ )
+    {
+        select -add $manualEdges[$i];
+    }
+    polyMapCut;
+
+    select -r ($allFaces[0]);
+    for ( $i=0; $i<size($allFaces); $i++ )
+    {
+        select -add $allFaces[$i];
+    }
+    u3dUnfold -ite 1 -p 1 -bi 1 -tf 1 -ms 1024 -rs 0;
+    u3dLayout -res 1024 -rot 1 -scl 1 -spc 0.0078125 -mar 0.0078125 -box 0 1 0 1;
+    
+    toggleSelMode;
+    toggleSelMode;
+    selectMode -object;
+    textScrollList -e -ra UVDataManualEdgesSL;
+}
+
+
+global proc AutoMapCylinder()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Select one edge of an edge ring and this " +
+                    "script automatically unfolds the cylinder. " +
+                    "Without the checkbox checked the cylinder " +
+                    "is going to be unfolded. This might take a while. " +
+                    "With the checkbox checked the UV shell is " + 
+                    "unitized.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    string $selEdges[] = `ls -sl -an -fl`;
+    // Check if selection is empty
+    if (!`size($selEdges)`)
+        { warning "ERROR: Selection is invalid!"; return; }
+    // Check if edges are selected
+    if (!size(`filterExpand -sm 32`))
+        { warning "ERROR: No edges selected!";return; }
+
+    // Get object name
+    toggleSelMode; toggleSelMode; selectMode -object;
+    string $objectName[] = `ls -sl -an -fl`;
+
+    // Reselect the edges
+    ConvertSelectionToEdges;
+    select -r $selEdges[0];
+    for ($i=1; $i<size($selEdges); $i++)
+    {
+        select -add $selEdges[$i];
+    }
+
+
+    SelectEdgeRingSp;
+    ConvertSelectionToFaces;
+
+    // Sew all inner edges
+    ConvertSelectionToContainedEdges;
+    string $selInnerEdges[] = `ls -sl -an -fl`;
+    // Sew all edges and hide node
+    string $polySewNode[] = `polyMapSewMove`;
+    setAttr ($polySewNode[0] + ".isHistoricallyInteresting") 0;
+    clear($polySewNode);
+    // Reselect all Edges
+    select -r $selInnerEdges[0];
+    for ($i=1; $i<size($selInnerEdges); $i++)
+    {
+        select -add $selInnerEdges[$i];
+    }
+
+    ConvertSelectionToFaces;
+    string $newShellFaces[] = `ls -sl -an -fl`;
+
+    ConvertSelectionToEdgePerimeter;
+    
+    // Cut all edges and hide node
+    for ($i=0; $i<size($selEdges); $i++)
+    {
+        select -add $selEdges[$i];
+    }
+    string $polyCutNode[] = `polyMapCut`;
+    setAttr ($polyCutNode[0] + ".isHistoricallyInteresting") 0;
+
+    ConvertSelectionToFaces;
+    select -r $newShellFaces[0];
+
+    ConvertSelectionToUVShell;
+    ConvertSelectionToUVs;
+
+
+    // If checkbox is checked unitize - otherwise u3dUnfold
+    if (`checkBox -q -v UVMapCylinderCheckbox`)
+    {
+        // Unitize and hide node
+        UnitizeUVs;
+
+        // Remove first selected edges from array and reselect them
+        string $edgesToBeSewed[] = stringArrayRemove($selEdges, $selInnerEdges);
+        select -r $edgesToBeSewed[0];
+        for ($i=1; $i<size($edgesToBeSewed); $i++)
+        {
+            select -add $edgesToBeSewed[$i];
+        }
+        string $polySewNode[] = `polyMapSewMove`;
+        setAttr ($polySewNode[0] + ".isHistoricallyInteresting") 0;
+
+        // Select UV shell and fit it inside 0 to 1 space
+        ConvertSelectionToFaces;
+        select -r $newShellFaces[0];
+
+        ConvertSelectionToUVShell;
+        ConvertSelectionToUVs;
+        texOrientShells;
+
+        // Layout shell and hide the node
+        u3dLayout -res 128 -scl 1 -spc 0.0078125 -mar 0.0078125 -box 0 1 0 1;
+
+    } else {
+        string $activeShell[] = `ls -sl -an -fl`;
+        u3dUnfold -ite 1 -p 1 -bi 1 -tf 1 -ms 1024 -rs 0;        
+        // Optimize the shell to straighten it a little
+        u3dOptimize -ite 1 -pow 1 -sa 1 -bi 0 -tf 1 -ms 128 -rs 0;
+
+        // Orient shells and hide node
+        texOrientShells;
+        maintainActiveChangeSelectMode($objectName[0], 1);
+        string $shapeNode[] = `listRelatives -s $objectName[0]`;
+        string $polyTweakNode[] = `listConnections -type "polyTweakUV" $shapeNode`;
+        setAttr ($polyTweakNode[0] + ".isHistoricallyInteresting") 0;
+
+        ConvertSelectionToUVs;
+        select -r $activeShell[0];
+        for ($i=1; $i<size($activeShell); $i++)
+        {
+            select -add $activeShell[$i];
+        }
+
+        // Layout shell and hide the node
+        u3dLayout -res 128 -scl 1 -spc 0.0078125 -mar 0.0078125 -box 0 1 0 1;
+        UVStraighten;
+    }
+
+    // Reselect first selected edges
+    ConvertSelectionToEdges;
+    select -r $selEdges[0];
+    for ($i=1; $i<size($selEdges); $i++)
+    {
+        select -add $selEdges[$i];
+    }
+}
+
+
+global proc CreatSmoothingGroupsbyUVShells()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "All UV border edges are becoming hard edges.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+// TODO: Implement function: CreatSmoothingGroupsbyUVShells
+    // Use select border edges function
+    print("Nothing happens -> function is not implemented");
+}
+
+
+global proc OrientUVShellsAlongUV()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Orient all selected UV Shells.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    string $selectedShell[] = `ls -sl -an -fl`;
+    // Check if faces/UVs are selected
+    if (size(`filterExpand -sm 34`) || size(`filterExpand -sm 35`))
+    { texOrientShells; }
+    else
+    { warning "ERROR: Selection is invalid!"; }
+}
+
+
+proc ConvertEdgesToEdgesOnBorderEdges()
+{
+// TODO: FIXME: Takes too long as it looks for each individual edge
+    SelectAll;
+    string $allEdges[] = `ls -sl -an -fl`;
+
+    int $amount = 0;
+
+     progressWindow
+         -title "Border Edges"
+         -progress $amount
+         -maxValue (size($allEdges))
+         -status "Searching for UV border edges..."
+         -isInterruptable false;
+
+    string $borderEdges[];
+    for ($i=0; $i<size($allEdges); $i++)
+    {
+        select -r $allEdges[$i];
+        ConvertSelectionToUVs;
+        if (size(`filterExpand -sm 35`) > 2)
+        {
+            $borderEdges[size($borderEdges)] = $allEdges[$i];
+        }
+        ConvertSelectionToEdges;
+
+        $amount += 1;
+        progressWindow -edit
+             -progress $amount;
+    }
+
+    select -r $borderEdges[0];
+    for ($i=1; $i<size($borderEdges); $i++)
+    {
+        select -add $borderEdges[$i];
+    }
+
+     progressWindow -endProgress;
+        //Convert selection to UV border edges
+}
+
+
+global proc SelectUVBorderEdges()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Select all UV border edges on the selected object.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    // Check what kind of components are selected
+    // If edges are selected
+    if (size(`filterExpand -sm 32`))
+    {
+        print("Edges selected");
+        ConvertEdgesToEdgesOnBorderEdges();
+    }
+    // Else if faces are selected
+    else if (size(`filterExpand -sm 34`))
+    {
+        print("Faces selected");
+        ConvertSelectionToEdges;
+        ConvertEdgesToEdgesOnBorderEdges();
+    }
+    // Else if objects are selected
+    else if (size(`filterExpand -sm 12`))
+    {
+        print("Objects selected");
+        ConvertSelectionToEdges;
+        ConvertEdgesToEdgesOnBorderEdges();
+    }
+    else
+    { warningMessage("Wrong type of components are selected!"); }
+}
+
+
+global proc ToggleUVCutVisibility()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Toggles the visibility of all border edges.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    string $activeSel[] = `ls -sl -an -fl`;
+    if (!`size($activeSel)`) { return; }
+
+    int $borders[] = `polyOptions -q -displayMapBorder`;
+    float $borderWidth[] = `optionVar -q displayPolyBorderEdgeSize`;
+    polyOptions -displayMapBorder (!$borders[0]) -sizeBorder $borderWidth[1];
+}
+
+
+global proc ToggleSmoothingVisibility()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Toggles the visibility of all hard edges.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    string $activeSel[] = `ls -sl -an -fl`;
+    if (!`size($activeSel)`) { return; }
+
+    int $visibilityState[] = `polyOptions -q -hec`;
+    if (!$visibilityState[0])
+    {
+        polyOptions -hec;
+    }
+    else{
+        polyOptions -ae;
+    }
+}
+
+
+// ---------------------------------------------------------
+// Export functions
+
+global proc quickExportSelectedObjects()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Export the selected objects to an fbx " +
+                    "with deleting the history and centering the " +
+                    "pivot.\nThe path will be the same as the " +
+                    "maya file location. With the checkbox " +
+                    "checked the file location can be edited." +
+                    "You may have to save the maya file before the export.";
+        openSpecificHelpWindow($helpText); return;
+    }
+//TODO: Implement function: Quick Export
+    string $selection[] = `ls -sl -fl`;
+
+    if ( !size($selection) )
+    { warning "ERROR: Nothing selected"; return; }
+
+    // Get file path and get all selected objects
+    string $filePath = `file -q -loc`;
+    string $tokenizedPath[];
+    int $numTokens = `tokenize $filePath "/" $tokenizedPath`;
+    string $removeString[];
+    $removeString[0] = $tokenizedPath[(size($tokenizedPath) - 1)]; 
+    string $filePathArray[] = stringArrayRemove($removeString, $tokenizedPath);
+    string $finalFilePath = "";
+
+    for ( $i=0; $i<size($filePathArray); $i++ )
+    {
+        $finalFilePath += $filePathArray[$i];
+        $finalFilePath += "/";
+    }
+    $filePath = $finalFilePath;
+    print($filePath + "\n");
+
+    if (!`checkBox -q -v ExportQuickExportCheckbox`)
+    {
+        // Set Pivot to 0 and freeze
+        for ( $i=0; $i<size($selection); $i++ )
+        {
+            select -r $selection[$i];
+            manipPivot -o 0 0 0;
+            move -a 0.0 0.0 0.0 ($selection[$i] + ".scalePivot") ($selection[$i] + ".rotatePivot") ;
+            FreezeTransformations;
+        }
+
+
+        select -r $selection[0];
+        for ( $i=0; $i<size($selection); $i++ )
+        {
+            select -add $selection[$i];
+        }
+
+        // Export selection as obj or fbx
+        string $fileType = "FBX export";
+        string $fileEnding = ".fbx";
+        string $fileName = $selection[0];
+        string $fullPathName = $filePath + $fileName + $fileEnding;
+
+        file -force -options "v=0;" -typ $fileType -pr -es $fullPathName;
+    }else{
+         ExportSelection;
+    }
+
+}
+
+
+global proc quickBakeExport()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Automatically export _high and _low meshes" +
+                    "to individual files at a specified location.";
+        openSpecificHelpWindow($helpText); return;
+    }
+//TODO: Implement function: Quick Bake Export
+    print("Nothing happens -> Quick bake export doesn't exist");
+}
+
+
+global proc createCageFromSelectedMesh()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "Automatically create a cage from the selected " +
+                    "mesh. The cage has an attribute to set the offset. ";
+        openSpecificHelpWindow($helpText); return;
+    }
+    print("Nothing happens -> Create Cage doesn't exist");
+
+    string $lowObj[] = `ls -sl -an -fl`;
+
+//TODO: FIXME: Check if object selection is active
+    // Return if more than one object is selected
+    if (size($lowObj) > 1) 
+    { warningMessage("Works only on one object at a time!"); return; }
+    
+    // Duplicate mesh
+    Duplicate;
+    string $cageObj[] = `ls -sl -an -fl`;
+
+    // Create attribute to control offset
+    addAttr -ln "CageOffset" -at "float" 
+            -ct "Cage" -dv 3 -k true -hnv true -min 0
+            -sn "CaOf";
+
+    // Set cage mesh to wireframe mode and change the wireframe color
+    color -rgb 0.1 0.1 0.6;
+    string $shapeNode[] = `listRelatives -s`;
+    setAttr ($shapeNode[0] + ".intermediateObject") 0;
+    setAttr ($shapeNode[0] + ".overrideEnabled") 1;
+    setAttr ($shapeNode[0] + ".overrideShading") 0;
+    setAttr ($shapeNode[0] + ".overrideTexturing") 0;
+
+    ConvertSelectionToVertices;
+    string $moveVertexNode[] = `polyMoveVertex`;
+    maintainActiveChangeSelectMode($cageObj[0], 1);
+
+    connectAttr 
+        ($cageObj[0] + ".CageOffset") 
+        ($moveVertexNode[0] + ".localTranslateZ");
+    rename $moveVertexNode[0] "CageOffset";
+
+    string $tempBuffer[];
+    int $tokens = `tokenize $lowObj[0] "_" $tempBuffer`;
+    if (stringArrayContains("low", $tempBuffer))
+    {
+        string $tempName = $tempBuffer[0];
+        for($i=1; $i<size($tempBuffer)-1; $i++)
+        {
+            $tempName += "_" + $tempBuffer[$i];
+        }
+        $cageObj[0]  = `rename $cageObj[0] ($tempName + "_cage")`;
+    }else{ 
+        $cageObj[0]  = `rename $cageObj[0] ($cageObj[0] + "_cage")`; 
+    }
+
+    select -r $cageObj[0];
+}
+
+
+// ---------------------------------------------------------
+// Welder functions
+
+global proc bakeWeldToPolyMesh()
+{
+    string $activeSel[] = `ls -sl -an -fl`;
+    // Check if the selection is empty
+    if (!size($activeSel)) { return; }
+
+    // Check if the selection is a brush stroke
+    for ($i=0; $i<size($activeSel); $i++)
+    {
+        string $shapeNode[] = `listRelatives -s $activeSel[$i]`;
+        if (`nodeType ($shapeNode[0])` != "stroke")
+        {
+            warningMessage("No weld selected"); return;
+        }
+    }
+
+    for ($i=0; $i<size($activeSel); $i++)
+    {
+        select -r $activeSel[$i];
+        PaintEffectsToPoly;
+        string $createdMesh[] = `ls -sl -fl -an`;
+        string $transformNode[] = `listRelatives -p`;
+        select -r $transformNode[0];
+        string $parentNodeGrp[] = `listRelatives -p`;
+        Quadrangulate;
+        FreezeTransformations;
+        rename "Weld";
+        u3dLayout -res 64 -trs 0 -box 0 1 0 1;
+        Unparent;
+
+        select -r $parentNodeGrp[0];
+        delete;
+        select -r $activeSel[$i];
+        delete;
+    }
+}
+
+
+global proc editCreatedWeldCmd()
+{
+    string $activeSel[] = `ls -sl -an -fl`;
+    // Check if the selection is empty
+    if (!size($activeSel)) { return; }
+
+    // Check if the selection is a brush stroke
+    for ($i=0; $i<size($activeSel); $i++)
+    {
+        string $shapeNode[] = `listRelatives -s $activeSel[$i]`;
+        if (`nodeType ($shapeNode[0])` != "stroke")
+        {
+            warningMessage("No weld selected"); return;
+        }
+    }
+
+    float $size = (float)`intSliderGrp -q -v WelderSizeISG`;
+    float $sections = (float)`intSliderGrp -q -v WelderSectionsISG`;
+    float $divisions = (float)`intSliderGrp -q -v WelderDivisionsISG`;
+    
+    $size /= 10;
+    $divisions /= 10;
+
+    for ($i=0; $i<size($activeSel); $i++)
+    {
+        string $shapeNode[] = `listRelatives -s $activeSel[$i]`;
+        string $brushNode[] = `listConnections -t "brush" $shapeNode[0]`;
+
+        if (catch(`getAttr ($brushNode[0] + ".globalScale")`))
+        {
+            warningMessage("No weld selected"); return;
+        }
+        else
+        {
+            setAttr ($brushNode[0] + ".globalScale") $size;
+        }
+        setAttr ($brushNode[0] + ".tubeSections") $sections;
+        setAttr ($activeSel[0] + ".sampleDensity") $divisions;
+    }
+}
+
+global proc activateBrushStrokeTool()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "With this script you are able to paint " +
+                    "weld on to any mesh in the scene. To " +
+                    "make meshes paintable you have to activate " +
+                    "them by selecting them and pressing the " +
+                    "activate button. The welds are editable as " +
+                    "long as they are not baked. They have to " +
+                    "be baked to be exported.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    brushPresetSetup(); bPset "time" 1; bPset "globalScale" 10;
+    bPset "depth" 1; bPset "modifyDepth" 1; bPset "modifyColor" 1;
+    bPset "modifyAlpha" 1; bPset "illuminated" 1; bPset "castShadows" 1;
+    bPset "branches" 1; bPset "twigs" 0; bPset "buds" 0; bPset "leaves" 0;
+    bPset "flowers" 0; bPset "brushType" 0; bPset "brushWidth" 0.012192;
+    bPset "screenspaceWidth" 0; bPset "stampDensity" 8; bPset "softness" 0.187;
+    bPset "edgeAntialias" 1; bPset "blurIntensity" 4;
+    bPset "color1R" 0.3; bPset "color1G" 0.3; bPset "color1B" 0.3;
+    bPset "color2R" 1; bPset "color2G" 1; bPset "color2B" 1;
+    bPset "transparency1R" 0; bPset "transparency1G" 0; bPset "transparency1B" 0;
+    bPset "transparency2R" 0; bPset "transparency2G" 0; bPset "transparency2B" 0;
+    bPset "incandescence1R" 0; bPset "incandescence1G" 0; bPset "incandescence1B" 0;
+    bPset "incandescence2R" 0; bPset "incandescence2G" 0; bPset "incandescence2B" 0;
+    bPset "specularColorR" 1; bPset "specularColorG" 1;
+    bPset "specularColorB" 1; bPset "specular" 0.9903; bPset "specularPower" 1.3592;
+    bPset "translucence" 0.16504; bPset "glow" 0; bPset "glowColorR" 1; bPset "glowColorG" 1;
+    bPset "glowColorB" 1; bPset "glowSpread" 1; bPset "shaderGlow" 0; bPset "hueRand" 0;
+    bPset "satRand" 0; bPset "valRand" 0; bPset "rootFade" 0; bPset "tipFade" 0;
+    bPset "fakeShadow" 0; bPset "shadowOffset" 0.47968; bPset "shadowDiffusion" 0.35772;
+    bPset "shadowTransparency" 0.8943; bPset "backShadow" 0; bPset "brightnessRand" 0;
+    bPset "centerShadow" 0; bPset "depthShadowType" 0; bPset "depthShadow" 0;
+    bPset "depthShadowDepth" 0; bPset "realLights" 0; bPset "lightDirectionX" 0.5;
+    bPset "lightDirectionY" -0.5; bPset "lightDirectionZ" -0.5; bPset "gapSize" 0;
+    bPset "gapSpacing" 1; bPset "gapRand" 1; bPset "flowSpeed" 0; bPset "timeClip" 0;
+    bPset "strokeTime" 0; bPset "startTime" 0; bPset "endTime" 1000; bPset "tubes" 0;
+    bPset "tubeCompletion" 1; bPset "tubesPerStep" 0.1; bPset "tubeRand" 100; bPset "startTubes" 0;
+    bPset "lengthMax" 0.1; bPset "lengthMin" 0.05; bPset "segments" 32; bPset "tubeWidth1" 0.5;
+    bPset "tubeWidth2" 0.5; bPset "widthRand" 100; bPset "widthBias" 0; bPset "lengthFlex" 0.63106;
+    bPset "segmentLengthBias" 0.18448; bPset "segmentWidthBias" 1; bPset "tubeDirection" 0;
+    bPset "elevationMin" 0.2; bPset "elevationMax" 0.5; bPset "azimuthMin" -0.1;
+    bPset "azimuthMax" 0.1; bPset "flatness1" 0; bPset "flatness2" 0; bPset "twist" 0;
+    bPset "twistRate" 0; bPset "twistRand" 0.233; bPset "spiralMin" 0; bPset "spiralMax" 0;
+    bPset "spiralDecay" 0; bPset "displacementDelay" 0.2; bPset "wiggle" 1;
+    bPset "wiggleFrequency" 100; bPset "wiggleOffset" 50; bPset "curl" 0; bPset "curlFrequency" 1;
+    bPset "curlOffset" 0; bPset "noise" 1; bPset "noiseFrequency" 0.2; bPset "noiseOffset" 0;
+    bPset "splitMaxDepth" 4; bPset "splitRand" 0; bPset "splitAngle" 30; bPset "splitSizeDecay" 0.68933; 
+    bPset "splitBias" 0; bPset "splitTwist" 0.20388; bPset "startBranches" 0; bPset "numBranches" 2;
+    bPset "branchDropout" 0; bPset "middleBranch" 0; bPset "minSize" 0.0001; bPset "pathFollow" 0.08738;
+    bPset "pathAttract" 0; bPset "curveFollow" 0; bPset "curveAttract" 0; bPset "curveMaxDist" 0;
+    bPset "uniformForceX" 0; bPset "uniformForceY" 0; bPset "uniformForceZ" 0;
+    bPset "turbulenceType" 1; bPset "turbulenceInterpolation" 0; bPset "turbulence" 50;
+    bPset "turbulenceFrequency" 0.2; bPset "turbulenceSpeed" 0.5; bPset "turbulenceOffsetX" 50;
+    bPset "turbulenceOffsetY" 0; bPset "turbulenceOffsetZ" 0; bPset "random" 1;
+    bPset "gravity" 0; bPset "momentum" 1; bPset "deflection" 0; bPset "deflectionMin" 0;
+    bPset "deflectionMax" 0.3; bPset "twigsInCluster" 1; bPset "twigDropout" 0;
+    bPset "twigAngle1" 90; bPset "twigAngle2" 80; bPset "twigTwist" 0; bPset "twigLength" 0.5;
+    bPset "twigStart" 0.5; bPset "numTwigClusters" 4; bPset "twigBaseWidth" 0.4;
+    bPset "twigTipWidth" 0.2; bPset "leavesInCluster" 1; bPset "leafDropout" 0;
+    bPset "leafAngle1" 75; bPset "leafAngle2" 25; bPset "leafTwist" 0; bPset "leafSegments" 5;
+    bPset "leafStart" 0.5; bPset "numLeafClusters" 3; bPset "leafFlatness" 1;
+    bPset "leafLength" 0.3; bPset "leafBaseWidth" 0.15; bPset "leafTipWidth" 0.05;
+    bPset "leafSizeDecay" 0.7; bPset "leafTranslucence" 0.7; bPset "terminalLeaf" 0;
+    bPset "leafColor1R" 0.200000003; bPset "leafColor1G" 0.6000000238; bPset "leafColor1B" 0.3000000119;
+    bPset "leafColor2R" 0.400000006; bPset "leafColor2G" 0.6000000238; bPset "leafColor2B" 0.3000000119;
+    bPset "leafHueRand" 0; bPset "leafSatRand" 0; bPset "leafValRand" 0; bPset "leafUseBranchTex" 1;
+    bPset "budSize" 0.03; bPset "budColorR" 0.400000006; bPset "budColorG" 0.8000000119;
+    bPset "budColorB" 0.200000003; bPset "petalsInFlower" 1; bPset "petalDropout" 0;
+    bPset "flowerAngle1" 75; bPset "flowerAngle2" 25; bPset "flowerTwist" 0.23;
+    bPset "petalSegments" 5; bPset "flowerStart" 1; bPset "numFlowers" 10; bPset "petalFlatness" 1;
+    bPset "petalLength" 0.2; bPset "petalBaseWidth" 0.05; bPset "petalTipWidth" 0.1;
+    bPset "flowerSizeDecay" 0.7; bPset "flowerTranslucence" 0.7; bPset "petalColor1R" 0.8000000119;
+    bPset "petalColor1G" 0.200000003; bPset "petalColor1B" 0.1000000015; bPset "petalColor2R" 1;
+    bPset "petalColor2G" 1; bPset "petalColor2B" 1; bPset "flowerHueRand" 0; bPset "flowerSatRand" 0;
+    bPset "flowerValRand" 0; bPset "flowerUseBranchTex" 1; bPset "simplifyMethod" 2;
+    bPset "colorLengthMap" 0; bPset "transpLengthMap" 0; bPset "incandLengthMap" 0;
+    bPset "widthLengthMap" 0; bPset "splitLengthMap" 0; bPset "mapColor" 1; bPset "mapOpacity" 0;
+    bPset "textureType" 4; bPset "mapMethod" 3; bPset "texColorScale" 1; bPset "texColorOffset" 0;
+    bPset "texOpacityScale" 1; bPset "texOpacityOffset" 0; bPset "texColor1R" 1;
+    bPset "texColor1G" 1; bPset "texColor1B" 1; bPset "texColor2R" 0; bPset "texColor2G" 0;
+    bPset "texColor2B" 0; bPset "texAlpha1" 0; bPset "texAlpha2" 1; bPset "texUniformity" 0.5;
+    bPset "fringeRemoval" 1; bPset "repeatU" 0.33984; bPset "repeatV" 1; bPset "offsetU" 0;
+    bPset "offsetV" 0; bPset "blurMult" 0.79612; bPset "smear" 0.02912; bPset "smearU" 0;
+    bPset "smearV" 1; bPset "useFrameExtension" 0; bPset "frameExtension" 1; bPset "fractalRatio" 0.7;
+    bPset "fractalAmplitude" 1; bPset "fractalThreshold" 0; bPset "textureFlow" 0;
+    bPsetName "imageName" "";
+    bPsetName "leafImage" "";
+    bPsetName "flowerImage" "";
+    bPsetName "creationScript" "";
+    bPsetName "runtimeScript" "";
+    brushPresetApply();
+    presetSetPressure 1 0 0 1;
+    presetSetPressure 2 2 0.3 1;
+    presetSetPressure 3 0 0 1;
+    rename (getDefaultBrush()) weld;
+}
+
+
+global proc resizeBrushSizeGlobally()
+{
+    string $ctx = `currentCtx`;
+    string $activeTool = `contextInfo -t $ctx`;
+
+    if ($activeTool != "Paint Effects Tool")
+    {
+        warningMessage("The drawing tool is not active!");
+    }
+    else
+    {
+        setAttr "weld.globalScale" `intSlider -q -v WelderBrushSizeIS`;
+    }
+    
+}
+
+
+
+// ---------------------------------------------------------
+// Cable Creation
+
+proc cleanUpAllUsedCurves()
+{
+    global string $allSelectedCurves[];
+    for ($i=0; $i<size($allSelectedCurves); $i++)
+    {
+        select -r $allSelectedCurves[$i];
+        delete;
+    }
+}
+
+
+global proc createCableCmd()
+{
+    // If the Ctrl button was clicked, open up the help window
+    if ((`getModifiers` / 4 % 2))
+    {
+        string $helpText = 
+                    "This script is automatically creating " +
+                    "cables by selecting any curve and hitting " +
+                    "the 'Create' button. The attributes of " +
+                    "the cable can be edited afterwards until " +
+                    "they are baked. For the export of the "+
+                    "cables they have to be baked.";
+        openSpecificHelpWindow($helpText); return;
+    }
+
+    global string $allSelectedCurves[];
+    global string $createdBrushes[];
+    if (`button -q -l CableCreateBtn` == "Create")
+    {
+        // Clear out everything inside the global variables
+        clear($createdBrushes);
+        clear($allSelectedCurves);
+
+
+        string $activeSel[] = `ls -sl -an -fl`;
+        appendStringArray($allSelectedCurves, $activeSel, 
+                    size($activeSel));
+
+
+        // Check if the selection is empty
+        if (!size($activeSel)) { warningMessage("Nothing selected"); return; }
+
+        // Check if all of the selected meshes are nurbsCurves
+        for ($i=0; $i<size($activeSel); $i++)
+        {
+            string $shapeNode[] = `listRelatives -s $activeSel[$i]`;
+            if (`nodeType ($shapeNode[0])` != "nurbsCurve")
+            {
+                warningMessage("No curve selected"); return;
+            }
+        }
+
+        for ($i=0; $i<size($activeSel); $i++)
+        {
+            select -r $activeSel[$i];
+            AttachBrushToCurves;
+            string $createdStrokeSel[] = `ls -sl -an -fl`;
+            string $shapeNode[] = `listRelatives -s $createdStrokeSel[0]`;
+            string $brushNode[] = `listConnections -t "brush" $shapeNode[0]`;
+            setAttr ($brushNode[0] + ".color1") -type double3 0.2 0.2 0.25 ;
+            setAttr ($brushNode[0] + ".illuminated") 1;
+
+            appendStringArray($createdBrushes, $createdStrokeSel, 1);
+        }
+
+
+        button -e -l "Bake" CableCreateBtn;
+    }
+    else if (`button -q -l CableCreateBtn` == "Bake")
+    {
+        for ($i=0; $i<size($createdBrushes); $i++)
+        {
+            select -r $createdBrushes[$i];
+            PaintEffectsToPoly;
+            string $createMesh[] = `ls -sl -fl -an`;
+            string $transformNode[] = `listRelatives -p`;
+            select -r $transformNode[0];
+            string $parentNodeGrp[] = `listRelatives -p`;
+            Quadrangulate;
+            FreezeTransformations;
+            rename "Cable";
+            u3dLayout -res 64 -trs 0 -box 0 1 0 1;
+            Unparent;
+
+            select -r $parentNodeGrp[0];
+            delete;
+            select -r $createdBrushes[$i];
+            delete;
+        }
+
+        // Create confirmDialog to check whether user wants to delete the curves
+        if (`confirmDialog -title "Confirm" -message "Do you want to clean up the curves?"
+            -button "Yes" -button "No" -defaultButton "Yes" -bgc 0.2 0.2 0.25
+            -cancelButton "No" -dismissString "No"` == "Yes")
+        {
+            cleanUpAllUsedCurves();
+        }
+        button -e -l "Create" CableCreateBtn;
+    }
+}
+
+
+global proc editCreateCableCmd()
+{
+    string $activeSel[] = `ls -sl -an -fl`;
+    // Check if the selection is empty
+    if (!size($activeSel)) { return; }
+
+    // Get all slider variables
+    float $divisions = (float)`intSliderGrp -q -v CableDivisionsISG`;
+    float $size = (float)`intSliderGrp -q -v CableSizeISG`;
+    float $smoothness = (float)`intSliderGrp -q -v CableSmoothnessISG`;
+    float $sections = (float)`intSliderGrp -q -v CableSectionsISG`;
+
+    $size /= 10;
+    $smoothness /= 10;
+    $divisions /= 10;
+    $divisions /= 2;
+
+    for ($i=0; $i<size($activeSel); $i++)
+    {
+        string $shapeNode[] = `listRelatives -s $activeSel[$i]`;
+        string $brushNode[] = `listConnections -t "brush" $shapeNode[0]`;
+
+        if (catch(`getAttr ($brushNode[0] + ".globalScale")`))
+        {
+            warningMessage("No cable selected"); return;
+        }
+        else
+        {
+            setAttr ($brushNode[0] + ".globalScale") $size;
+        }
+
+        setAttr ($brushNode[0] + ".tubeSections") $sections;
+        setAttr ($activeSel[0] + ".sampleDensity") $divisions;
+        setAttr ($activeSel[0] + ".smoothing") $smoothness;
+    }
+}
+
+
+
+// ---------------------------------------------------------
+// Shortcut functions
+
+
+// ---------------------------------------------------------
+// Helper window
+
+
+global proc openSpecificHelpWindow(string $helpText)
+{
+    string $helpWindowName = "Help";
+
+    if ( `window -q -ex $helpWindowName` == true )
+    {   deleteUI -window $helpWindowName;   }
+
+    window -tlb 1 $helpWindowName;
+    columnLayout;
+
+    scrollField -bgc 0.3 0.3 0.35 -ww true -w 250 -h 100
+            -text $helpText -ed false;
+
+    showWindow $helpWindowName;
+    window -e -w 250 -h 100 -s 0 $helpWindowName;
+}
+
+// ---------------------------------------------------------
+// UI resizing and editing
+
+proc hideAllUIinWindow()
+{
+    // Modeling Section
+    rowLayout       -e -vis false ModelingLayout01;
+    button          -e -vis false ModelingSafeBevelBtn;
+    checkBox        -e -vis false ModelingOffsetCheckbox;
+    button          -e -vis false ModelingLiveBoolBtn;
+    separator       -e -vis false ModelingSeparator01;  
+    columnLayout    -e -vis false ModelingLayout02;
+    button          -e -vis false ModelingWeightedNormalsBtn;
+    rowLayout       -e -vis false ModelingLayout03;
+    button          -e -vis false ModelingToggleNormalsBtn;
+    button          -e -vis false ModelingResetNormalsBtn;
+    columnLayout    -e -vis false ModelingLayout04;
+    floatSlider     -e -vis false ModelingNormalLengthFS;
+    separator       -e -vis false ModelingSeparator02;
+    rowLayout       -e -vis false ModelingLayout05;
+    floatField      -e -vis false ModelingLowAngleFF;
+    floatField      -e -vis false ModelingHighAngleFF;
+    checkBox        -e -vis false ModelingBtnCheckbox;
+    columnLayout    -e -vis false ModelingLayout06;
+    button          -e -vis false ModelingSmoothSelectBtn;
+    separator       -e -vis false ModelingSeparator03;
+    rowLayout       -e -vis false ModelingLayout06;
+    button          -e -vis false ModelingCapOptimazionBtn;
+    button          -e -vis false ModelingNGonsBtn;
+    columnLayout    -e -vis false ModelingLayout07;
+    separator       -e -vis false ModelingSeparator04;
+    button          -e -vis false ModelingRandTranslatorBtn;
+    separator       -e -vis false ModelingSeparator05;
+    rowLayout       -e -vis false ModelingLayout08;
+    button          -e -vis false ModelingNewViewportBtn;
+    checkBox        -e -vis false ModelingNewViewportCheckbox;
+
+    // Material Section
+    columnLayout    -e -vis false MaterialLayout01;
+    colorSliderGrp  -e -vis false MaterialColorCSG;
+    textFieldGrp    -e -vis false MaterialMatNameTFG;
+    button          -e -vis false MaterialAssignBtn;
+    separator       -e -vis false MaterialSeparator01;
+    button          -e -vis false MaterialPBRPreviewBtn;
+    separator       -e -vis false MaterialSeparator02;
+    button          -e -vis false MaterialColorIDBtn;
+    separator       -e -vis false MaterialSeparator03;
+    button          -e -vis false MaterialMatPickerBtn;
+    separator       -e -vis false MaterialSeparator04;
+    button          -e -vis false MaterialCleanupBtn;
+    
+    // UV Section
+    rowLayout       -e -vis false UVLayout01;
+    text            -e -vis false UVCutAngleLb;
+    text            -e -vis false UVCutToleranceLb;
+    rowLayout       -e -vis false UVLayout02;
+    floatField      -e -vis false UVCutAngleFF;
+    floatField      -e -vis false UVCutToleranceFF;
+    columnLayout    -e -vis false UVLayout03;
+    button          -e -vis false UVAddEdgesBtn;
+    button          -e -vis false UVSmartUVBtn;
+    separator       -e -vis false UVSeparator01;
+    rowLayout       -e -vis false UVLayout04;
+    button          -e -vis false UVMapCylinderBtn;
+    checkBox        -e -vis false UVMapCylinderCheckbox;
+    columnLayout    -e -vis false UVLayout05;
+    separator       -e -vis false UVSeparator02;
+    button          -e -vis false UVShellSmoothingBtn;
+    separator       -e -vis false UVSeparator03;
+    rowLayout       -e -vis false UVLayout06;
+    button          -e -vis false UVOrientShellsBtn;
+    button          -e -vis false UVBorderEdgesBtn;
+    rowLayout       -e -vis false UVLayout07;
+    button          -e -vis false UVToggleBorderBtn;
+    button          -e -vis false UVToggleSmoothingBtn;
+
+    // Export Section
+    rowLayout       -e -vis false ExportLayout01;
+    button          -e -vis false ExportQuickExportBtn;
+    checkBox        -e -vis false ExportQuickExportCheckbox;
+    columnLayout    -e -vis false ExportLayout02;
+    separator       -e -vis false ExportSeparator01;
+    button          -e -vis false ExportBakeExportBtn;
+    separator       -e -vis false ExportSeparator02;
+    button          -e -vis false ExportCreateCageBtn;
+    
+    // Welder Section
+    rowLayout       -e -vis false WelderLayout01;
+    button          -e -vis false WelderDrawBtn;
+    button          -e -vis false WelderActivateBtn;
+    columnLayout    -e -vis false WelderLayout02;
+    separator       -e -vis false WelderSeparator01;
+    columnLayout    -e -vis false WelderLayout03;
+    intSlider       -e -vis false WelderBrushSizeIS;
+    columnLayout    -e -vis false WelderLayout04;
+    separator       -e -vis false WelderSeparator02;
+    columnLayout    -e -vis false WelderLayout05;
+    button          -e -vis false WelderBakeBtn;
+    columnLayout    -e -vis false WelderLayout06;
+    text            -e -vis false WelderSizeLb;
+    columnLayout    -e -vis false WelderLayout07;
+    intSliderGrp    -e -vis false WelderSizeISG;
+    columnLayout    -e -vis false WelderLayout08;
+    text            -e -vis false WelderSectionsLb;
+    columnLayout    -e -vis false WelderLayout09;
+    intSliderGrp    -e -vis false WelderSectionsISG;
+    columnLayout    -e -vis false WelderLayout10;
+    text            -e -vis false WelderDivisionsLb;
+    columnLayout    -e -vis false WelderLayout11;
+    intSliderGrp    -e -vis false WelderDivisionsISG;
+    
+    // Cable Section
+    columnLayout    -e -vis false CableLayout01;
+    separator       -e -vis false CableSeparator01;
+    button          -e -vis false CableCreateBtn;
+    separator       -e -vis false CableSeparator02;
+    columnLayout    -e -vis false CableLayout02;
+    text            -e -vis false CableDivisionsLb;
+    columnLayout    -e -vis false CableLayout03;
+    intSliderGrp    -e -vis false CableDivisionsISG;
+    separator       -e -vis false CableSeparator03;
+    columnLayout    -e -vis false CableLayout04;
+    text            -e -vis false CableSectionsLb;
+    columnLayout    -e -vis false CableLayout05;
+    intSliderGrp    -e -vis false CableSectionsISG;
+    separator       -e -vis false CableSeparator04;
+    columnLayout    -e -vis false CableLayout06;
+    text            -e -vis false CableSizeLb;
+    columnLayout    -e -vis false CableLayout07;
+    intSliderGrp    -e -vis false CableSizeISG;
+    separator       -e -vis false CableSeparator05;
+    columnLayout    -e -vis false CableLayout08;
+    text            -e -vis false CableSmoothnessLb;
+    columnLayout    -e -vis false CableLayout09;
+    intSliderGrp    -e -vis false CableSmoothnessISG;
+    
+    // Shortcuts Section
+    optionMenu      -e -vis false ShortcutsCommandsOM;
+    separator       -e -vis false ShortcutsSeparator01;
+    button          -e -vis false shortcutsAddToShelfBtn;
+    button          -e -vis false shortcutsHotkeyBtn;
+    button          -e -vis false shortcutsAddToMMBtn;
+}
+
+
+global proc ResizeAndChangeWindowState()
+{
+    string $mainWindowName = "ModelingToolkit";
+
+    string $activeMode = `optionMenu -q -v mainOptionMenu`;
+
+    // First hide all UI
+    hideAllUIinWindow();
+    // Then unhide specific ones and resize the window
+    switch ($activeMode) {
+        case "Modeling":
+            rowLayout       -e -vis true ModelingLayout01;
+            button          -e -vis true ModelingSafeBevelBtn;
+            checkBox        -e -vis true ModelingOffsetCheckbox;
+            button          -e -vis true ModelingLiveBoolBtn;
+            separator       -e -vis true ModelingSeparator01;  
+            columnLayout    -e -vis true ModelingLayout02;
+            button          -e -vis true ModelingWeightedNormalsBtn;
+            rowLayout       -e -vis true ModelingLayout03;
+            button          -e -vis true ModelingToggleNormalsBtn;
+            button          -e -vis true ModelingResetNormalsBtn;
+            columnLayout    -e -vis true ModelingLayout04;
+            floatSlider     -e -vis true ModelingNormalLengthFS;
+            separator       -e -vis true ModelingSeparator02;
+            rowLayout       -e -vis true ModelingLayout05;
+            floatField      -e -vis true ModelingLowAngleFF;
+            floatField      -e -vis true ModelingHighAngleFF;
+            checkBox        -e -vis true ModelingBtnCheckbox;
+            columnLayout    -e -vis true ModelingLayout06;
+            button          -e -vis true ModelingSmoothSelectBtn;
+            separator       -e -vis true ModelingSeparator03;
+            rowLayout       -e -vis true ModelingLayout06;
+            button          -e -vis true ModelingCapOptimazionBtn;
+            button          -e -vis true ModelingNGonsBtn;
+            columnLayout    -e -vis true ModelingLayout07;
+            separator       -e -vis true ModelingSeparator04;
+            button          -e -vis true ModelingRandTranslatorBtn;
+            separator       -e -vis true ModelingSeparator05;
+            rowLayout       -e -vis true ModelingLayout08;
+            button          -e -vis true ModelingNewViewportBtn;
+            checkBox        -e -vis true ModelingNewViewportCheckbox;
+            window          -e -h 305 $mainWindowName;
+            break;
+        case "Material":
+            columnLayout    -e -vis true MaterialLayout01;
+            colorSliderGrp  -e -vis true MaterialColorCSG;
+            textFieldGrp    -e -vis true MaterialMatNameTFG;
+            button          -e -vis true MaterialAssignBtn;
+            separator       -e -vis true MaterialSeparator01;
+            button          -e -vis true MaterialPBRPreviewBtn;
+            separator       -e -vis true MaterialSeparator02;
+            button          -e -vis true MaterialColorIDBtn;
+            separator       -e -vis true MaterialSeparator03;
+            button          -e -vis true MaterialMatPickerBtn;
+            separator       -e -vis true MaterialSeparator04;
+            button          -e -vis true MaterialCleanupBtn;
+            window          -e -h 230 $mainWindowName;
+            break;
+        case "UV":
+            rowLayout       -e -vis true UVLayout01;
+            text            -e -vis true UVCutAngleLb;
+            text            -e -vis true UVCutToleranceLb;
+            rowLayout       -e -vis true UVLayout02;
+            floatField      -e -vis true UVCutAngleFF;
+            floatField      -e -vis true UVCutToleranceFF;
+            columnLayout    -e -vis true UVLayout03;
+            button          -e -vis true UVAddEdgesBtn;
+            button          -e -vis true UVSmartUVBtn;
+            separator       -e -vis true UVSeparator01;
+            rowLayout       -e -vis true UVLayout04;
+            button          -e -vis true UVMapCylinderBtn;
+            checkBox        -e -vis true UVMapCylinderCheckbox;
+            columnLayout    -e -vis true UVLayout05;
+            separator       -e -vis true UVSeparator02;
+            button          -e -vis true UVShellSmoothingBtn;
+            separator       -e -vis true UVSeparator03;
+            rowLayout       -e -vis true UVLayout06;
+            button          -e -vis true UVOrientShellsBtn;
+            button          -e -vis true UVBorderEdgesBtn;
+            rowLayout       -e -vis true UVLayout07;
+            button          -e -vis true UVToggleBorderBtn;
+            button          -e -vis true UVToggleSmoothingBtn;
+            window          -e -h 265 $mainWindowName;
+            break;
+        case "Export":
+            rowLayout       -e -vis true ExportLayout01;
+            button          -e -vis true ExportQuickExportBtn;
+            checkBox        -e -vis true ExportQuickExportCheckbox;
+            columnLayout    -e -vis true ExportLayout02;
+            separator       -e -vis true ExportSeparator01;
+            button          -e -vis true ExportBakeExportBtn;
+            separator       -e -vis true ExportSeparator02;
+            button          -e -vis true ExportCreateCageBtn;
+            window          -e -h 120 $mainWindowName;
+            break;
+        case "Welder":
+            rowLayout       -e -vis true WelderLayout01;
+            button          -e -vis true WelderDrawBtn;
+            button          -e -vis true WelderActivateBtn;
+            columnLayout    -e -vis true WelderLayout02;
+            separator       -e -vis true WelderSeparator01;
+            columnLayout    -e -vis true WelderLayout03;
+            intSlider       -e -vis true WelderBrushSizeIS;
+            columnLayout    -e -vis true WelderLayout04;
+            separator       -e -vis true WelderSeparator02;
+            columnLayout    -e -vis true WelderLayout05;
+            button          -e -vis true WelderBakeBtn;
+            columnLayout    -e -vis true WelderLayout06;
+            text            -e -vis true WelderSizeLb;
+            columnLayout    -e -vis true WelderLayout07;
+            intSliderGrp    -e -vis true WelderSizeISG;
+            columnLayout    -e -vis true WelderLayout08;
+            text            -e -vis true WelderSectionsLb;
+            columnLayout    -e -vis true WelderLayout09;
+            intSliderGrp    -e -vis true WelderSectionsISG;
+            columnLayout    -e -vis true WelderLayout10;
+            text            -e -vis true WelderDivisionsLb;
+            columnLayout    -e -vis true WelderLayout11;
+            intSliderGrp    -e -vis true WelderDivisionsISG;
+            window          -e -h 300 $mainWindowName;
+            break;
+        case "Cable":
+            columnLayout    -e -vis true CableLayout01;
+            separator       -e -vis true CableSeparator01;
+            button          -e -vis true CableCreateBtn;
+            separator       -e -vis true CableSeparator02;
+            columnLayout    -e -vis true CableLayout02;
+            text            -e -vis true CableDivisionsLb;
+            columnLayout    -e -vis true CableLayout03;
+            intSliderGrp    -e -vis true CableDivisionsISG;
+            separator       -e -vis true CableSeparator03;
+            columnLayout    -e -vis true CableLayout04;
+            text            -e -vis true CableSectionsLb;
+            columnLayout    -e -vis true CableLayout05;
+            intSliderGrp    -e -vis true CableSectionsISG;
+            separator       -e -vis true CableSeparator04;
+            columnLayout    -e -vis true CableLayout06;
+            text            -e -vis true CableSizeLb;
+            columnLayout    -e -vis true CableLayout07;
+            intSliderGrp    -e -vis true CableSizeISG;
+            separator       -e -vis true CableSeparator05;
+            columnLayout    -e -vis true CableLayout08;
+            text            -e -vis true CableSmoothnessLb;
+            columnLayout    -e -vis true CableLayout09;
+            intSliderGrp    -e -vis true CableSmoothnessISG;
+            window          -e -h 320 $mainWindowName;
+            break;
+        case "Shortcuts":
+            optionMenu      -e -vis true ShortcutsCommandsOM;
+            separator       -e -vis true ShortcutsSeparator01;
+            button          -e -vis true shortcutsAddToShelfBtn;
+            button          -e -vis true shortcutsHotkeyBtn;
+            button          -e -vis true shortcutsAddToMMBtn;
+            window          -e -h 100 $mainWindowName;
+            break;
+    }
+}
+
+// --------------------------------------------------------------
+global proc PrintSomethingSoNice()
+{
+    print("Food\n");
+}
