@@ -1,0 +1,27 @@
+1. Decrease Grid Step — phím [
+import maya.cmds as cmds
+
+gridLinesEvery = cmds.grid(q=True, sp=True)
+subdivision = cmds.grid(q=True, d=True)
+
+cmds.grid(d=subdivision * 2.0)
+
+cmds.warning(
+    "The current grid step is "
+    + str(gridLinesEvery / (subdivision * 2))
+    + " meters"
+)
+
+2. Increase Grid Step — phím ]
+import maya.cmds as cmds
+
+gridLinesEvery = cmds.grid(q=True, sp=True)
+subdivision = cmds.grid(q=True, d=True)
+
+cmds.grid(d=subdivision / 2.0)
+
+cmds.warning(
+    "The current grid step is "
+    + str(gridLinesEvery / (subdivision / 2))
+    + " meters"
+)
