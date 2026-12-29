@@ -1,0 +1,498 @@
+/************************************** GN Automatic UVs By Hard Edges ***************************************
+	 ___________________________________
+	|									|
+	|	Author: Gabriel Nadeau			|
+	|	URL: www.gabrielnadeau.com		|
+	|	Version: 1.08					|
+	|	Release Date: 22-08-2025		|
+	|___________________________________|
+
+
+	INSTALLATION:
+	- Place the file "GN_AutomaticUVsByHardEdges.mel" into your Maya script directory:
+		Windows: C:\Users\<username>\Documents\maya\<version>\scripts
+		Mac: /Users/<username>/Library/Preferences/Autodesk/maya/<version>/scripts
+	
+	- Make sure to exit & re-open Maya or type "rehash" in the MEL command line before running the script.
+
+	HOW TO USE:
+	- In Maya, select a polygon mesh on which you want to create UVs.
+	- In the MEL command line or script editor, type the following command and press enter:
+	>> You can you either run the script with the current options:
+		source GN_AutomaticUVsByHardEdges.mel; GN_AutomaticUVsByHardEdges;
+
+	>> Or you can open the script option box to change the options and run the script from there:
+		source GN_AutomaticUVsByHardEdges.mel; AUBHE_Window;
+
+	OPTIONS:
+	>> Fix non-manifold geometry:
+	- Check this box to clean up objects with non-manifold topology while creating the UVs. Otherwise, objects with non-manifold topology will be skipped.
+
+	>> Method:
+	- Cut along hard edges: Place seams along all hard edges.
+	- Cut along creases: Place seams along all creased edges.
+	- Angle: Place seams along all edges with a surface angle that is equal or higher than this value.
+
+	TIPS & TRICKS:
+	- You can add a button to your shelf with the command above or create a runtime command in the Hotkey Editor and assign a hotkey to it.
+	- Feel free to use the icon "GN_AutomaticUVsByHardEdges.png" provided with this script for your shelf button.
+
+	NOTE:
+	- This tool was created in Maya 2019 and should work in any newer version starting from this one.
+	  Unfortunately, I do not know about older versions and probably won't be able to provide support for them.
+
+*************************************************************************************************************/
+
+proc string GetComponentType(string $objects[])
+{
+	// If input is empty, try to fetch selection
+	if (!size($objects))
+	{
+		$objects = `ls -sl -l`;
+	}
+	
+	if (size($objects) > 0)
+	{
+		// Create two lists for types and typeNames
+		int $types[] = {28,31,32,34,35,70};
+		string $typeNames[] = {"cv","v","eg","fc","puv","pvf"};
+		// For each types
+		for ($i=0; $i<size($types); $i++){
+			if (size(`filterExpand -sm $types[$i] $objects`))
+			{
+				return $typeNames[$i];
+			}
+		}
+	}
+	return "";
+}
+
+proc int[] GN_IntArrayRemoveDuplicates(int $intArr[])
+{
+	int $results[];
+
+	for ($intAr in $intArr)
+	{
+		int $isFound = 0;
+
+		for ($result in $results)
+		{
+			if ($intAr == $result)
+			{
+				$isFound = 1;
+				break;
+			}
+		}
+
+		if ($isFound == 0)
+		{
+			$results[`size $results`] = $intAr;
+		}
+	}
+
+	return $results;
+}
+
+proc string[] GN_GetUvShells(string $object)
+{
+	string $result[];
+
+	string $objectFaces[] = `polyListComponentConversion -tf $object`;
+	int $activeUVShells[] = GN_IntArrayRemoveDuplicates(`polyEvaluate -usi $objectFaces`);
+
+	for ($shell in $activeUVShells)
+	{
+		string $uvsInShell[] = `polyEvaluate -uis $shell $object`;
+		$result[size($result)] = stringArrayToString($uvsInShell, " ");
+	}
+
+	return $result;
+}
+
+global proc GN_AutomaticUVsByHardEdges()
+{
+	AUBHE_DefaultSettings(0);
+	
+	// Load Unfold3D plugin if not already loaded
+	if (`pluginInfo -q -l "Unfold3D"` == 0)
+    {
+        loadPlugin("Unfold3D");
+    }
+	
+	// Get selection
+    string $selection[] = `ls -sl -l`;
+	string $selectType = `GetComponentType($selection)`;
+	string $selectedShapes[] = `ls -sl -l -dag -ni -typ "mesh"`;
+	string $highlightedShapes[] = `ls -hl -l -dag -ni -typ "mesh"`;
+	string $shapes[] = stringArrayCatenate($selectedShapes, $highlightedShapes); 
+	string $objects[] = stringArrayRemoveDuplicates(`listRelatives -f -p $shapes`);
+    string $geoIssues[];
+	
+    // Check if an object is selected
+	if (!`size $objects`)
+    {
+        print "No object selected!";
+		return;
+    }
+	
+	// Progress bar
+	global string $gMainProgressBar;
+	progressBar -e -bp -ii 1 -st "Creating UVs in progress..." -min 0 -max (size($objects)) $gMainProgressBar;
+    
+    for ($i=0; $i<size($objects); ++$i)
+    {
+	    // Progress bar
+		if (`progressBar -q -ic $gMainProgressBar`) { break; }
+		
+    	// Store edges
+		select -r $objects[$i];
+		selectMode -co; selectType -pe 1;
+		string $edges[] = `ls -sl -l`;
+		
+		// Store faces
+		selectType -pf 1;
+		string $faces[] = `ls -sl -l`;
+		
+		// Delete UVs
+		polyMapDel $objects[$i];
+		
+		// Check mesh integrity and fix geometry issues if needed
+		string $topoErrors[] = `u3dTopoValid -t $objects[$i]`;
+		if (`optionVar -q AUBHE_FixNonManifold` && `size $topoErrors`)
+		{
+			int $nonManifold, $zeroEdge, $invalidComponents;
+			for ($error in $topoErrors)
+			{
+				if ($error == "nonManifoldVertex" || $error == "nonManifoldEdge" || $error == "nonManifoldUV") { $nonManifold = 1; }
+				if ($error == "unconnectedVertex" || $error == "unconnectedEdge" || $error == "unconnectedUV") { $invalidComponents = 1; }
+				if ($error == "degenerateEdge") { $zeroEdge = 1; }
+			}
+			polyCleanupArgList 4 { "0", "1", "1", "0", "0", "0", "0", "0", "0", "1e-05", $zeroEdge, "1e-05", "0", "1e-05", "0", $nonManifold, "0", $invalidComponents };
+		}
+		else 
+		{
+			if (`size $topoErrors` > 0)
+			{
+				$geoIssues[size($geoIssues)] = $objects[$i];
+				continue;
+			}
+		}
+		
+		// Create base UVs
+        polyProjection -t "planar" -ibd 1 -kir -md "b" ($objects[$i] + ".f[*]");
+		
+		string $cutEdges[];
+		if (`optionVar -q AUBHE_Method` == 1)
+		{
+			polySelectConstraint -dis;
+			$cutEdges = `polySelectConstraint -m 3 -t 0x8000 -sm 1 -rs 1`;
+			polySelectConstraint -dis;
+		}
+		else if (`optionVar -q AUBHE_Method` == 2)
+		{
+			float $creases[] = `polyCrease -q -v ($objects[$i] + ".e[*]")`;
+			
+			for ($ii=0; $ii<size($creases); ++$ii)
+			{
+				if ($creases[$ii] > 0)
+				{
+					$cutEdges[`size $cutEdges`] = $objects[$i] + ".e[" + $ii + "]";
+				}
+			}
+		}
+		else
+		{
+			float $angle = `optionVar -q AUBHE_AngleSlider`;
+			polySelectConstraint -dis;
+			$cutEdges = `polySelectConstraint -m 3 -t 0x8000 -a 1 -ab $angle 180 -rs 1`;
+			polySelectConstraint -dis;
+		}
+		select -r $cutEdges;
+		select -cl;
+		
+		// Create UV shells
+		if (`size $cutEdges` > 0)
+		{
+			// Cut edges and re-map each UV shell
+			polyMapCut $cutEdges;
+			string $uvShells[] = GN_GetUvShells($objects[$i]);
+			for ($uvShell in $uvShells)
+			{
+				// Get single UV shell
+				string $singleShell[] = stringToStringArray($uvShell, " ");
+				$singleShell = ls("-l", `polyListComponentConversion -fuv -tf $singleShell`);
+				select -r $singleShell;
+				polyProjection -t "planar" -ibd 1 -kir -md "b" $singleShell;
+				select -cl;
+			}
+			
+			// Cut edges for unwrapping
+			polyMapCut $cutEdges;
+		}
+		
+		// Unwrap and layout
+		int $borderIntersections = `optionVar -q AUBHE_BorderIntersections`;
+		int $triangleFlips = `optionVar -q AUBHE_TriangleFlips`;
+		u3dUnfold -ite 1 -p 0 -bi $borderIntersections -tf $triangleFlips -ms 1024 -rs 0 $objects[$i];
+		polyLayoutUV -fr 0 -l 0 -lm 1 -ps 0.2 -rbf 3 -sc 0 -se 0 $objects[$i];
+		u3dLayout -res 256 -rot 4 -scl 1 -spc 0.0078125 -mar 0.00390625 -box 0 1 0 1 $objects[$i];
+		
+		// Select stored edges
+		selectMode -co;
+		if (size($edges) > 0);
+		{
+			selectType -pe 1;
+			select -r $edges;
+		}
+		
+		// Select stored faces
+		if (size($faces) > 0);
+		{
+			selectType -pf 1;
+			select -r $faces;
+		}
+		
+		// Cleanup
+		selectMode -o;
+		delete -ch $objects[$i];
+		
+		// Progress bar
+		progressBar -e -s 1 -st "Creating UVs in progress..." $gMainProgressBar;
+    }
+    
+    // Restore selection
+	select -r $objects;
+	selectMode -co; selectMode -o;
+	
+	if ($selectType != "")
+	{
+		eval("selectMode -co; selectType -"+$selectType+" 1");
+		select -r $selection;
+	}
+	
+	// Progress bar
+	progressBar -e -ep $gMainProgressBar;
+	if (`size $geoIssues` > 0)
+	{
+		evalDeferred("warning \"Found objects with geometry issue. (List in script editor)\"");
+		
+		print "\nObjects with geometry issue:\n";
+		print $geoIssues;
+		print "\n";
+	}
+	else
+	{
+		evalDeferred("print \"UVs Created!\"");
+	}
+}
+
+// Help command
+global proc AUBHE_Help()
+{
+	python("from webbrowser import open_new_tab");
+	python("open_new_tab('https://gabrielnadeau.com/pages/gn-automaticuvsbyhardedges')");
+}
+
+// Close window
+global proc AUBHE_CloseWindow()
+{
+	if (`window -ex AUBHE_Window`) { evalDeferred("deleteUI -wnd AUBHE_Window;"); }
+}
+
+// Window size
+global proc AUBHE_WindowSize()
+{
+    if (`optionVar -q AUBHE_SaveWindowSize` == 0) { window -e -wh 546 350 AUBHE_Window; }
+}
+
+// Default settings
+global proc AUBHE_DefaultSettings(int $resetSettings)
+{
+	if (!`optionVar -ex AUBHE_SaveWindowSize`) { optionVar -iv AUBHE_SaveWindowSize 1; }
+	if ($resetSettings || !`optionVar -ex AUBHE_FixNonManifold`) { optionVar -iv AUBHE_FixNonManifold 0; }
+	if ($resetSettings || !`optionVar -ex AUBHE_Method`) { optionVar -iv AUBHE_Method 1; }
+	if ($resetSettings || !`optionVar -ex AUBHE_AngleSlider`) { optionVar -fv AUBHE_AngleSlider 30; }
+	if ($resetSettings || !`optionVar -ex AUBHE_BorderIntersections`) { optionVar -iv AUBHE_BorderIntersections 1; }
+	if ($resetSettings || !`optionVar -ex AUBHE_TriangleFlips`) { optionVar -iv AUBHE_TriangleFlips 1; }
+}
+
+// Reset settings
+global proc AUBHE_ResetSettings()
+{
+	AUBHE_DefaultSettings(1);
+	AUBHE_WindowSetup();
+}
+
+// Save settings
+global proc AUBHE_SaveSettings()
+{
+	int $AUBHE_SaveWindowSize = `menuItem -q -cb AUBHE_SaveWindowSize_menuItem`;
+    optionVar -iv AUBHE_SaveWindowSize $AUBHE_SaveWindowSize;
+	
+	int $AUBHE_FixNonManifold = `checkBoxGrp -q -v1 AUBHE_FixNonManifold`;
+	optionVar -iv AUBHE_FixNonManifold $AUBHE_FixNonManifold;
+	
+	int $AUBHE_Method = `radioButtonGrp -q -sl AUBHE_Method`;
+    optionVar -iv AUBHE_Method $AUBHE_Method;
+	
+	float $AUBHE_AngleSlider = `floatSliderGrp -q -v AUBHE_AngleSlider`;
+	optionVar -fv AUBHE_AngleSlider $AUBHE_AngleSlider;
+
+	int $AUBHE_BorderIntersections = `checkBoxGrp -q -v1 AUBHE_BorderIntersections`;
+	optionVar -iv AUBHE_BorderIntersections $AUBHE_BorderIntersections;
+
+	int $AUBHE_TriangleFlips = `checkBoxGrp -q -v1 AUBHE_TriangleFlips`;
+	optionVar -iv AUBHE_TriangleFlips $AUBHE_TriangleFlips;
+
+	if ($AUBHE_Method != 3) { floatSliderGrp -e -en 0 AUBHE_AngleSlider; }
+	else { floatSliderGrp -e -en 1 AUBHE_AngleSlider; }
+}
+
+// Setup window
+global proc AUBHE_WindowSetup()
+{
+	int $AUBHE_SaveWindowSize = `optionVar -q AUBHE_SaveWindowSize`;
+	menuItem -e -cb $AUBHE_SaveWindowSize AUBHE_SaveWindowSize_menuItem;
+	
+	int $AUBHE_FixNonManifold = `optionVar -q AUBHE_FixNonManifold`;
+	checkBoxGrp -e -v1 $AUBHE_FixNonManifold AUBHE_FixNonManifold;
+	
+	int $AUBHE_Method = `optionVar -q AUBHE_Method`;
+	radioButtonGrp -e -sl $AUBHE_Method AUBHE_Method;
+	
+	int $AUBHE_AngleSlider = `optionVar -q AUBHE_AngleSlider`;
+	floatSliderGrp -e -v $AUBHE_AngleSlider AUBHE_AngleSlider;
+
+	int $AUBHE_BorderIntersections = `optionVar -q AUBHE_BorderIntersections`;
+	checkBoxGrp -e -v1 $AUBHE_BorderIntersections AUBHE_BorderIntersections;
+
+	int $AUBHE_TriangleFlips = `optionVar -q AUBHE_TriangleFlips`;
+	checkBoxGrp -e -v1 $AUBHE_TriangleFlips AUBHE_TriangleFlips;
+	
+	AUBHE_SaveSettings();
+}
+
+// Create window
+global proc AUBHE_Window()
+{	
+	if (`window -ex AUBHE_Window`)
+    {
+		showWindow AUBHE_Window;
+		AUBHE_WindowSize();
+		setFocus AUBHE_Window;
+        return;
+    }
+	
+	window -t "Automatic UVs By Hard Edges" -mb 1 -wh 546 350 AUBHE_Window;
+	
+	menu -l "Edit";
+		menuItem -l "Save Settings" -c "AUBHE_SaveSettings();" -ecr 0;
+		menuItem -l "Reset Settings" -c "AUBHE_ResetSettings();" -ecr 0;
+		menuItem -d 1;
+    	menuItem -l "Save Window Size" -c "AUBHE_SaveSettings()" -cb 0 -ecr 0 AUBHE_SaveWindowSize_menuItem;
+	setParent ..;
+	menu -l "Help" -helpMenu 1;
+		menuItem -l "Help on Automatic UVs By Hard Edges" -i "help.png" -c "AUBHE_Help()" -ecr 0;
+	setParent ..;
+	
+	formLayout AUBHE_windowForm;
+		tabLayout -tv 0 AUBHE_tabLayout;
+			formLayout AUBHE_tabForm;
+				scrollLayout -cr 1 AUBHE_scrollLayout;
+					formLayout AUBHE_scrollForm;
+						frameLayout -cll 1 -l "Description" -li 5 -bgs 1 -mh 4 -mw 0 AUBHE_Description_frameLayout;
+							columnLayout -cat "left" 20 -adj 1;
+								text -l "Automatically generate UVs on each selected polygonal mesh, cutting along its hard edges,\ncreases or a custom surface angle." -al "left";
+							setParent ..;
+						setParent ..;
+						
+						frameLayout -cll 1 -l "Settings" -li 5 -bgs 1 -mh 4 -mw 0 AUBHE_Settings_frameLayout;
+							columnLayout -cat "left" 0 -adj 1;
+								checkBoxGrp -l1 "Fix non-manifold geometry" -cat 1 "left" 143 -cc "AUBHE_SaveSettings();" AUBHE_FixNonManifold;
+								// Separation
+								rowLayout -h 3; setParent ..;
+								rowLayout -bgc 0.266 0.266 0.266 -h 2; setParent ..;
+								rowLayout -h 3; setParent ..;
+								
+								radioButtonGrp -vr -nrb 3 -l "Method:  " -la3 "Cut along hard edges" "Cut along creases" "Angle" -cw 1 142 -cc "AUBHE_SaveSettings();" AUBHE_Method;
+								floatSliderGrp -f 1 -l "" -cc "AUBHE_SaveSettings()" -pre 4 -min 0 -max 180 -fmn 0 -fmx 180 AUBHE_AngleSlider;
+							setParent ..;
+						setParent ..;
+
+						frameLayout -cll 1 -l "Unfold Settings" -li 5 -bgs 1 -mh 4 -mw 0 AUBHE_UnfoldSettings_frameLayout;
+							columnLayout -cat "left" 0 -adj 1;
+								checkBoxGrp -l1 "Prevent self border intersections" -cat 1 "left" 143 -cc "AUBHE_SaveSettings();" AUBHE_BorderIntersections;
+								checkBoxGrp -l1 "Prevent triangle flips" -cat 1 "left" 143 -cc "AUBHE_SaveSettings();" AUBHE_TriangleFlips;
+							setParent ..;
+						setParent ..;
+					setParent ..;
+				setParent ..;
+			setParent ..;
+		setParent ..;
+		
+		formLayout -nd 150 AUBHE_Buttons_formLayout;
+			iconTextButton -st "textOnly" -l "Create UVs" -c "GN_AutomaticUVsByHardEdges(); AUBHE_CloseWindow()" -flat 0 -h 26 -rpt 1 AUBHE_ApplyAndClose_button;
+            iconTextButton -st "textOnly" -l "Apply" -c "GN_AutomaticUVsByHardEdges()" -flat 0 -h 26 -rpt 1 AUBHE_Apply_button;
+            iconTextButton -st "textOnly" -l "Close" -c "AUBHE_CloseWindow();" -flat 0 -h 26 -rpt 1 AUBHE_Close_button;
+		setParent ..;
+	setParent ..;
+	
+	formLayout -e
+	    -af AUBHE_tabLayout "top" 0
+        -af AUBHE_tabLayout "left" 0
+        -af AUBHE_tabLayout "right" 0
+        -af AUBHE_tabLayout "bottom" 36
+		
+		-ac AUBHE_Buttons_formLayout "top" 5 AUBHE_tabLayout
+        -af AUBHE_Buttons_formLayout "left" 5
+        -af AUBHE_Buttons_formLayout "right" 5
+        -an AUBHE_Buttons_formLayout "bottom"
+    AUBHE_windowForm;
+	
+	formLayout -e
+		-af AUBHE_scrollLayout "top" 2
+		-af AUBHE_scrollLayout "left" 2
+		-af AUBHE_scrollLayout "right" 2
+		-af AUBHE_scrollLayout "bottom" 2
+	AUBHE_tabForm;
+	
+	formLayout -e
+    	-af AUBHE_Description_frameLayout "top" 0
+    	-af AUBHE_Description_frameLayout "left" 0
+    	-af AUBHE_Description_frameLayout "right" 0
+    	-an AUBHE_Description_frameLayout "bottom"
+		
+		-ac AUBHE_Settings_frameLayout "top" 0 AUBHE_Description_frameLayout
+    	-af AUBHE_Settings_frameLayout "left" 0
+    	-af AUBHE_Settings_frameLayout "right" 0
+    	-an AUBHE_Settings_frameLayout "bottom"
+	
+		-ac AUBHE_UnfoldSettings_frameLayout "top" 0 AUBHE_Settings_frameLayout
+    	-af AUBHE_UnfoldSettings_frameLayout "left" 0
+    	-af AUBHE_UnfoldSettings_frameLayout "right" 0
+    	-an AUBHE_UnfoldSettings_frameLayout "bottom"
+    AUBHE_scrollForm;
+	
+	formLayout -e
+    	-af AUBHE_ApplyAndClose_button "top" 0
+    	-af AUBHE_ApplyAndClose_button "left" 0
+    	-ap AUBHE_ApplyAndClose_button "right" 2 50
+    	-an AUBHE_ApplyAndClose_button "bottom"
+    	
+    	-af AUBHE_Apply_button "top" 0
+        -ap AUBHE_Apply_button "left" 2 50
+        -ap AUBHE_Apply_button "right" 2 100
+    	-an AUBHE_Apply_button "bottom"
+    	
+    	-af AUBHE_Close_button "top" 0
+    	-ap AUBHE_Close_button "left" 2 100
+    	-af AUBHE_Close_button "right" 0
+    	-an AUBHE_Close_button "bottom"
+    AUBHE_Buttons_formLayout;
+	
+	AUBHE_DefaultSettings(0);
+	AUBHE_WindowSetup();
+	showWindow AUBHE_Window;
+	AUBHE_WindowSize();
+	setFocus AUBHE_Window;
+}
