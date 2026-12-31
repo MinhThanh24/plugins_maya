@@ -1,4 +1,7 @@
 import os
+import zipfile
+from .full_dialog import Review
+from .core import portable
 from maya import cmds, OpenMayaUI
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 from .qt import QtCore, QtWidgets as W, getCppPointer, run_modal
@@ -284,16 +287,29 @@ class Window(MayaQWidgetDockableMixin, W.QWidget):
 
     def setup_menu(self):
         menu = W.QMenu(self)
-        export = menu.addAction("Export toàn bộ setup")
-        load = menu.addAction("Import setup")
+        full = menu.addAction("Export Full Setup…")
+        export = menu.addAction("Export setup cơ bản…")
+        load = menu.addAction("Import setup / Full Setup…")
         action = run_modal(menu, self.cursor().pos())
         try:
-            if action == export:
+            if action == full:
+                self.export_full()
+            elif action == export:
                 self.export_setup()
             elif action == load:
                 self.import_setup()
         except Exception as e:
             W.QMessageBox.critical(self, "MTM", "Lỗi setup: %s" % e)
+
+    def export_full(self):
+        review = Review(self.store, self)
+        if not run_modal(review):
+            return
+        path = W.QFileDialog.getSaveFileName(self, "Export Full Setup", "MTM_Setup.mtm", "MTM Setup (*.mtm)")[0]
+        if path:
+            manifest = portable.export_full(self.store, path, review.report)
+            count = sum(len(row["warnings"]) for row in manifest["tools"].values())
+            W.QMessageBox.information(self, "MTM", "Đã xuất: %s\n%d cảnh báo" % (path, count))
 
     def export_setup(self):
         path = W.QFileDialog.getSaveFileName(self, "Export", "my_setup.mtm", "MTM Setup (*.mtm)")[0]
@@ -309,13 +325,36 @@ class Window(MayaQWidgetDockableMixin, W.QWidget):
         path = W.QFileDialog.getOpenFileName(self, "Import", "", "MTM Setup (*.mtm)")[0]
         if not path or not confirm(self, "File setup chứa code sẽ chạy trong Maya.\nBạn có tin nguồn file này?"):
             return
-        choice, ok = W.QInputDialog.getItem(self, "MTM", "Cách import",
+        parent = None
+        with zipfile.ZipFile(path) as z:
+            manifest = portable.inspect_archive(z)
+            size = sum(i.file_size for i in z.infolist())
+        if manifest:
+            parent = W.QFileDialog.getExistingDirectory(self, "Chọn nơi tạo thư mục setup mới")
+            if not parent:
+                return
+        prompt = "Cách import"
+        if parent:
+            prompt = "%s\n%.2f MiB • %d tool\n%s" % (
+                portable.next_folder(parent), size/1048576, len(manifest["tools"]), prompt)
+        choice, ok = W.QInputDialog.getItem(self, "MTM", prompt,
                                             ["Thay thế toàn bộ", "Thêm vào setup hiện tại"], 0, False)
         if not ok:
             return
-        backup = setup_io.import_setup(self.store, path, choice.startswith("Thêm"))
+        result = {}
+        backup = setup_io.import_setup(self.store, path, choice.startswith("Thêm"), parent, result)
         self.refresh()
-        W.QMessageBox.information(self, "MTM", "Đã import. Backup setup cũ:\n" + backup)
+        message = "Đã import. Backup setup cũ:\n" + backup
+        if result:
+            message += "\n%d tool tại %s\n%d tool cần kiểm tra." % (
+                len(manifest["tools"]), result["folder"], len(result["warnings"]))
+        box = W.QMessageBox(self)
+        box.setWindowTitle("MTM")
+        box.setText(message)
+        if result.get("warnings"):
+            box.setDetailedText("\n".join(name + ": " + issue for name, issues in
+                                          result["warnings"].values() for issue in issues))
+        run_modal(box)
 
     def view_settings(self):
         for key, label, low, high in (("icon_size", "Cỡ icon", 16, 96), ("spacing", "Khoảng cách", 0, 20)):
