@@ -1,6 +1,11 @@
 """Export/import the whole MTM setup as one .mtm (zip) file."""
 import copy, json, os, time, uuid, zipfile
 from .store import validate
+from . import portable
+from contextlib import ExitStack
+import shutil
+import tempfile
+from pathlib import Path
 
 def export_setup(store, path):
     """Return the names of tools whose copied icon file is missing."""
@@ -31,7 +36,14 @@ def read_setup(path):
         int(data["ui"][key])
     return data
 
-def import_setup(store, path, merge):
+def import_setup(store, path, merge, parent=None, result=None):
+    with ExitStack() as rollback:
+        backup = _install(store, path, merge, parent, result, rollback)
+        rollback.pop_all()
+        return backup
+
+
+def _install(store, path, merge, parent, result, rollback):
     """Back up the current setup, then merge or replace. Return the backup path."""
     data = read_setup(path)
     backup_dir = os.path.join(store.folder, "backups")
@@ -41,6 +53,20 @@ def import_setup(store, path, merge):
     icon_dir = os.path.join(store.folder, "icons")
     os.makedirs(icon_dir, exist_ok=True)
     with zipfile.ZipFile(path) as z:
+        manifest = portable.inspect_archive(z)
+        if manifest:
+            folder = portable.next_folder(parent or os.path.join(store.folder, "setups"))
+            folder.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=str(folder.parent)) as tmp:
+                staging = Path(tmp) / "setup"
+                staging.mkdir()
+                portable.unpack(z, manifest, data, staging, folder)
+                staging.rename(folder)
+            rollback.callback(shutil.rmtree, str(folder))
+            if result is not None:
+                result.update(folder=str(folder), warnings={
+                    k: (data["tools"][k]["name"], row["warnings"])
+                    for k, row in manifest["tools"].items() if row["warnings"]})
         available = set(z.namelist())
         for tool in data["tools"].values():
             if not tool["icon"].startswith("file:"):
@@ -50,7 +76,8 @@ def import_setup(store, path, merge):
                 tool["icon"] = ""
                 continue
             new = uuid.uuid4().hex + os.path.splitext(os.path.basename(entry))[1]
-            with open(os.path.join(icon_dir, new), "wb") as f:
+            with open(os.path.join(icon_dir, new), "xb") as f:
+                rollback.callback(os.remove, f.name)
                 f.write(z.read(entry))
             tool["icon"] = "file:" + new
     old = copy.deepcopy(store.data)
